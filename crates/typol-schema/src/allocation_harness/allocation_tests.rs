@@ -33,7 +33,10 @@ use typol_core::{
 use typol_i18n::{Language, Translator};
 use typol_policy::{RegexExecutionLimits, RegexLimits, RegexOptions};
 use typol_regex::{Regex, RegexCompiler};
-use typol_test_support::*;
+use typol_test_support::{
+    TestExtract, TestOpeoOutcome, TestResult, TestResultExt, TestValueExt, test_verify,
+    test_verify_eq,
+};
 
 #[derive(Clone, Copy)]
 pub(crate) struct AllocationState {
@@ -438,12 +441,12 @@ fn iterative_schema_passes_fail_atomically_and_release_all_tracked_storage() -> 
                         (
                             result.is_err(),
                             diagnostics.iter().any(|diagnostic| {
-                                diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED
+                                diagnostic.code() == DiagnosticCode::AllocationFailed
                             }),
                         )
                     }
                     TestOpeoOutcome::Error(diagnostic) => {
-                        (true, diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED)
+                        (true, diagnostic.code() == DiagnosticCode::AllocationFailed)
                     }
                 };
                 let state = scope.finish();
@@ -682,7 +685,7 @@ fn public_compile_allocation_failures_are_nonempty_and_release_returned_storage(
             if let Err(errors) = result.as_ref() {
                 nonempty = !errors.diagnostics().is_empty();
                 allocation_terminal = errors.diagnostics().last().is_some_and(|diagnostic| {
-                    diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED
+                    diagnostic.code() == DiagnosticCode::AllocationFailed
                 });
                 unavailable = errors.location_status()
                     == LocationStatus::Unavailable(LocationFailure::AllocationFailure);
@@ -1309,7 +1312,7 @@ fn location_oom_keeps_existing_messages_labels_and_first_terminal_reason() -> Te
         );
         test_verify_eq!(
             errors.diagnostics().first().into_test_value()?.code(),
-            DiagnosticCode::SCHEMA_SEMANTIC_ERROR
+            DiagnosticCode::SchemaSemanticError
         );
         test_verify!(
             !errors
@@ -1333,7 +1336,7 @@ fn location_oom_keeps_existing_messages_labels_and_first_terminal_reason() -> Te
             test_verify_eq!(errors.diagnostics().len(), 2);
             test_verify_eq!(
                 errors.diagnostics().get(1).into_test_value()?.code(),
-                DiagnosticCode::ALLOCATION_FAILED
+                DiagnosticCode::AllocationFailed
             );
             test_verify!(
                 !errors

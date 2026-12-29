@@ -16,7 +16,9 @@ use typol_semantic::{
     CompiledSchema, Constraint, ConstraintList, EvalError, SchemaAccessError, SchemaEvaluator,
 };
 use typol_syntax::{SchemaParseOptions, SchemaParser, SyntaxErrors};
-use typol_test_support::*;
+use typol_test_support::{
+    TestExpect, TestExtract, TestFailure, TestOpeo, TestResult, test_verify, test_verify_eq,
+};
 
 pub(super) struct SchemaCompileTestSupport;
 
@@ -246,13 +248,13 @@ fn root_context_and_finished_session_errors_have_distinct_identities() -> TestRe
     let cases = [
         ContextFailureTestCase {
             failure: SchemaCompileContextFailure::RootContextMismatch,
-            code: DiagnosticCode::SCHEMA_CONTEXT_MISMATCH,
+            code: DiagnosticCode::SchemaContextMismatch,
             failure_point: "root-context-mismatch",
             message: "root schema source is bound to a different compilation context",
         },
         ContextFailureTestCase {
             failure: SchemaCompileContextFailure::SessionFinished,
-            code: DiagnosticCode::SCHEMA_SESSION_FINISHED,
+            code: DiagnosticCode::SchemaSessionFinished,
             failure_point: "execution-context-finished",
             message: "schema compilation session has ended and cannot continue",
         },
@@ -298,7 +300,7 @@ fn resolver_host_failure_keeps_its_own_error_identity() -> TestResult {
     let context = diagnostic.context().test_value()?;
 
     test_verify_eq!(errors.context_failure(), None);
-    test_verify_eq!(diagnostic.code(), DiagnosticCode::SCHEMA_RESOLVER_ERROR);
+    test_verify_eq!(diagnostic.code(), DiagnosticCode::SchemaResolverError);
     test_verify_eq!(context.stage(), "resolver-callback");
     test_verify!(
         context

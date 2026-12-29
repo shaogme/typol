@@ -1,4 +1,4 @@
-use super::support::{FieldsEvent, Model, SerdeTestSupport as Support};
+use super::support::{FieldsEvent, SerdeTestModel, SerdeTestSupport as Support};
 use crate::{
     BindingTestSupport, TestAssertions,
     binding_impl::TypedSchema,
@@ -181,7 +181,7 @@ fn public_serde_pipeline_allocations_fail_atomically() -> TestResult {
         })?;
         if errors.diagnostics().last().is_some_and(|diagnostic| {
             let code = diagnostic.code().get();
-            code == 12 || code == DiagnosticCode::ALLOCATION_FAILED.get()
+            code == 12 || code == DiagnosticCode::AllocationFailed.get()
         }) {
             Ok(())
         } else {
@@ -224,7 +224,7 @@ fn public_serde_pipeline_allocations_fail_atomically() -> TestResult {
         })?;
         if errors.diagnostics().last().is_some_and(|diagnostic| {
             let code = diagnostic.code().get();
-            code == 12 || code == DiagnosticCode::ALLOCATION_FAILED.get()
+            code == 12 || code == DiagnosticCode::AllocationFailed.get()
         }) {
             Ok(())
         } else {
@@ -263,7 +263,7 @@ fn public_serde_validation_cannot_reset_conversion_balance() -> TestResult {
     assert_eq!(errors.stage(), CodecStage::Validation);
     assert_eq!(
         Support::code(errors)?,
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED.get()
+        DiagnosticCode::ExecutionStepsLimitExceeded.get()
     );
 
     Ok(())
@@ -302,7 +302,7 @@ fn bound_service_preserves_secret_values_and_safe_origin() -> TestResult {
 fn fields_defaults_none_and_renames_are_exact() -> TestResult {
     let schema = Support::compile("entry struct Root { value: u8 = 9, optional: option<u8>, }")?;
     let empty = FieldsEvent::new("Root", &[]);
-    let tree = Model::encode(
+    let tree = SerdeTestModel::encode(
         schema.entry(),
         &empty,
         &Support::session()?,
@@ -337,7 +337,7 @@ fn fields_defaults_none_and_renames_are_exact() -> TestResult {
         FieldsEvent::new("Root", &["value", "value"]),
         FieldsEvent::new("Root", &["secret unknown field"]),
     ] {
-        let error = Model::encode(
+        let error = SerdeTestModel::encode(
             schema.entry(),
             &event,
             &Support::session()?,
@@ -351,7 +351,7 @@ fn fields_defaults_none_and_renames_are_exact() -> TestResult {
     let schema = Support::compile("entry struct Root { value: u8, }")?;
     assert_eq!(
         Support::code(
-            Model::encode(
+            SerdeTestModel::encode(
                 schema.entry(),
                 &empty,
                 &Support::session()?,

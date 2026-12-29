@@ -195,9 +195,9 @@ fn every_arena_node_counts_and_whole_tree_heights_match_parent_edges() -> TestRe
             test_assert_eq!(
                 errors.diagnostics().next_back().test_value()?.code(),
                 if node_limit < count {
-                    DiagnosticCode::SCHEMA_AST_NODES_LIMIT_EXCEEDED
+                    DiagnosticCode::SchemaAstNodesLimitExceeded
                 } else {
-                    DiagnosticCode::SCHEMA_PARSE_DEPTH_LIMIT_EXCEEDED
+                    DiagnosticCode::SchemaParseDepthLimitExceeded
                 },
                 "{source}"
             );
@@ -233,7 +233,7 @@ fn node_budget_is_independent_of_diagnostic_budget_and_includes_failed_construct
             .test_error()?;
         test_assert_eq!(
             error.diagnostics().next_back().test_value()?.code(),
-            DiagnosticCode::SCHEMA_AST_NODES_LIMIT_EXCEEDED
+            DiagnosticCode::SchemaAstNodesLimitExceeded
         );
         test_assert_eq!(
             error
@@ -262,11 +262,11 @@ fn node_budget_is_independent_of_diagnostic_budget_and_includes_failed_construct
         .test_error()?;
     test_assert_eq!(
         errors.diagnostics().first().test_value()?.code(),
-        DiagnosticCode::SCHEMA_SYNTAX_ERROR
+        DiagnosticCode::SchemaSyntaxError
     );
     test_assert_eq!(
         errors.diagnostics().next_back().test_value()?.code(),
-        DiagnosticCode::SCHEMA_AST_NODES_LIMIT_EXCEEDED
+        DiagnosticCode::SchemaAstNodesLimitExceeded
     );
 
     Ok(())
@@ -398,7 +398,7 @@ fn typed_annotation_payloads_have_independent_count_and_height_boundaries() -> T
                 .next_back()
                 .test_value()?
                 .code(),
-            DiagnosticCode::SCHEMA_PARSE_DEPTH_LIMIT_EXCEEDED
+            DiagnosticCode::SchemaParseDepthLimitExceeded
         );
     }
     test_assert_eq!(SyntaxLimits::default().max_schema_ast_nodes(), 100_000);

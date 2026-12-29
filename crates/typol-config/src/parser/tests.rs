@@ -35,7 +35,10 @@ use typol_schema::{
     SchemaResolver, SchemaSource,
 };
 use typol_semantic::{CompiledSchema, SchemaAccessError};
-use typol_test_support::*;
+use typol_test_support::{
+    TestCheck, TestExpect, TestExtract, TestFailure, TestOpeoOutcome, TestResult, TestSlot,
+    test_assert, test_eq,
+};
 
 fn access<T>(
     errors: &mut TestSlot<SchemaAccessError>,
@@ -266,7 +269,7 @@ fn missing_fields_are_reported_only_after_normal_close() -> TestResult<()> {
         test_assert!(
             errors
                 .iter()
-                .all(|error| error.code() == DiagnosticCode::CONFIG_SYNTAX_ERROR)
+                .all(|error| error.code() == DiagnosticCode::ConfigSyntaxError)
         )?;
     }
 
@@ -452,8 +455,8 @@ fn resource_failure_is_fatal_and_shares_the_budget() -> TestResult<()> {
     test_eq!(
         codes(&errors),
         [
-            DiagnosticCode::CONFIG_VALUE_ERROR.get(),
-            DiagnosticCode::CONFIG_VALUE_NODES_LIMIT_EXCEEDED.get()
+            DiagnosticCode::ConfigValueError.get(),
+            DiagnosticCode::ConfigValueNodesLimitExceeded.get()
         ]
     )?;
     limits = limits.with_max_diagnostics(2);
@@ -461,8 +464,8 @@ fn resource_failure_is_fatal_and_shares_the_budget() -> TestResult<()> {
     test_eq!(
         codes(&errors),
         [
-            DiagnosticCode::CONFIG_VALUE_ERROR.get(),
-            DiagnosticCode::CONFIG_VALUE_NODES_LIMIT_EXCEEDED.get()
+            DiagnosticCode::ConfigValueError.get(),
+            DiagnosticCode::ConfigValueNodesLimitExceeded.get()
         ]
     )?;
 
@@ -476,33 +479,33 @@ fn source_and_string_limits_apply_before_value_publication() -> TestResult<()> {
     limits = limits.with_max_source_bytes(1);
     test_eq!(
         codes(&parse(&schema, "{}", &limits).test_error()?),
-        [DiagnosticCode::SOURCE_BYTES_LIMIT_EXCEEDED.get()]
+        [DiagnosticCode::SourceBytesLimitExceeded.get()]
     )?;
     limits = limits.with_max_diagnostics(1);
     test_eq!(
         codes(&parse(&schema, "{}", &limits).test_error()?),
-        [DiagnosticCode::SOURCE_BYTES_LIMIT_EXCEEDED.get()]
+        [DiagnosticCode::SourceBytesLimitExceeded.get()]
     )?;
     limits = ConfigLimits::default();
     limits = limits.with_max_string_bytes(3);
     for source in ["{}", "{ name: \"x\" }"] {
         test_eq!(
             codes(&parse(&schema, source, &limits).test_error()?),
-            [DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED.get()]
+            [DiagnosticCode::StringBytesLimitExceeded.get()]
         )?;
     }
     let enum_schema = compile("enum E { Long, } entry struct Root { e: E, }")?;
     for source in ["{ e: .Long }", "{ e: .Unknown }"] {
         test_eq!(
             codes(&parse(&enum_schema, source, &limits).test_error()?),
-            [DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED.get()]
+            [DiagnosticCode::StringBytesLimitExceeded.get()]
         )?;
     }
     let schema = compile("entry struct Root { m: map<string, string>, }")?;
     for source in [r#"{ m: { "long": "x" } }"#, r#"{ m: { "x": "long" } }"#] {
         test_eq!(
             codes(&parse(&schema, source, &limits).test_error()?),
-            [DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED.get()]
+            [DiagnosticCode::StringBytesLimitExceeded.get()]
         )?;
     }
 

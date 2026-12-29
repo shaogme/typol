@@ -357,7 +357,7 @@ impl<'schema, 'source, 'limits> Parser<'schema, 'source, 'limits> {
                     LiteralParser::context_diagnostic(
                         ContextDiagnosticRequest {
                             context: &self.context,
-                            code: DiagnosticCode::CONFIG_SYNTAX_ERROR,
+                            code: DiagnosticCode::ConfigSyntaxError,
                             message: t! {
                                 name: "diagnostic.config.trailing_content",
                                 locale: self.context.session.translator(),

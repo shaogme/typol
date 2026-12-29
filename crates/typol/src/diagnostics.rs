@@ -297,7 +297,7 @@ impl CodecErrors {
         }
         if errors.is_truncated() && diagnostic_limit.max(1) > 1 {
             let diagnostic = Diagnostic::translated_emergency(
-                DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED,
+                DiagnosticCode::DiagnosticLimitReached,
                 t! {
                     name: "diagnostic.emergency.diagnostic_limit_reached",
                     locale: session.translator(),
@@ -383,7 +383,7 @@ impl CodecErrors {
             CodecStage::Binding,
             |mut budget_out| {
                 let mut diagnostic = Diagnostic::try_new(
-                    DiagnosticCode::TYPE_BINDING_ERROR,
+                    DiagnosticCode::TypeBindingError,
                     message.as_str(),
                     Some(session.execution()),
                     budget_out.reborrow(),
@@ -517,7 +517,7 @@ impl ErrorBuffer {
             budget.consume(1, out.reborrow())?;
             if self.diagnostics.len() >= self.limit - 1 && !failure.terminal() {
                 self.terminal = Some(Diagnostic::translated_emergency(
-                    DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED,
+                    DiagnosticCode::DiagnosticLimitReached,
                     t! {
                         name: "diagnostic.emergency.diagnostic_limit_reached",
                         locale: self.translator,
@@ -546,7 +546,7 @@ impl ErrorBuffer {
         if self
             .terminal
             .as_ref()
-            .is_some_and(|error| error.code() == DiagnosticCode::ALLOCATION_FAILED)
+            .is_some_and(|error| error.code() == DiagnosticCode::AllocationFailed)
         {
             return CodecErrors::emergency(self.stage, Failure::Allocation, self.translator);
         }
@@ -665,7 +665,7 @@ mod tests {
 
         assert_eq!(
             diagnostic.code(),
-            DiagnosticCode::CONFIG_ENCODING_INVARIANT_FAILURE
+            DiagnosticCode::ConfigEncodingInvariantFailure
         );
         assert_eq!(context.subsystem(), "typol-test");
         assert_eq!(context.stage(), "encoding");
@@ -690,7 +690,7 @@ mod tests {
                 .diagnostics()
                 .first()
                 .map(|diagnostic| diagnostic.code()),
-            Some(DiagnosticCode::BUDGET_INVARIANT_FAILURE)
+            Some(DiagnosticCode::BudgetInvariantFailure)
         );
         assert_eq!(context.subsystem(), "typol-core");
         assert_eq!(context.stage(), "budget");
@@ -719,7 +719,7 @@ mod tests {
                 .diagnostics()
                 .first()
                 .map(|diagnostic| diagnostic.code()),
-            Some(DiagnosticCode::RUST_CONVERSION_ERROR)
+            Some(DiagnosticCode::RustConversionError)
         );
         assert_eq!(context.subsystem(), "typol-core");
         assert_eq!(context.stage(), "value-construction");

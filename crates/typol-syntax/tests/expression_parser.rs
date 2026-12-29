@@ -402,7 +402,7 @@ fn malformed_expression_grammar_is_rejected_with_schema_diagnostics() -> TestRes
         test_assert!(
             diagnostics
                 .iter()
-                .any(|diagnostic| diagnostic.code() == DiagnosticCode::SCHEMA_SYNTAX_ERROR)
+                .any(|diagnostic| diagnostic.code() == DiagnosticCode::SchemaSyntaxError)
         );
     }
 

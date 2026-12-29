@@ -14,7 +14,10 @@ use typol_schema::{
     SchemaCompileOptions, SchemaCompiler, SchemaResolver, SchemaSource, SourceObserver,
 };
 use typol_semantic::CompiledSchema;
-use typol_test_support::*;
+use typol_test_support::{
+    TestCheck, TestError, TestExpect, TestExtract, TestFailure, TestOpeo, TestResult, TestSlot,
+    ValueFactory, ValueViewInput, test_assert, test_eq,
+};
 
 struct Provider {
     bytes: Vec<u8>,
@@ -127,7 +130,7 @@ fn text_parse_enforces_nested_type_use_constraints() -> TestResult<()> {
         errors
             .diagnostics()
             .iter()
-            .any(|diagnostic| { diagnostic.code() == DiagnosticCode::CONFIG_VALIDATION_ERROR })
+            .any(|diagnostic| { diagnostic.code() == DiagnosticCode::ConfigValidationError })
     )?;
     test_eq!(provider.calls, 0)?;
     Ok(())
@@ -145,10 +148,10 @@ fn config_limit_builders_update_all_fields_from_defaults() -> TestResult<()> {
     test_eq!(defaults.max_environment_bytes(), 8_388_608)?;
     test_eq!(defaults.max_constructed_text_bytes(), 16_777_216)?;
     test_eq!(defaults.max_display_name_bytes(), 4096)?;
-    test_eq!(ConfigLimits::MAX_DIAGNOSTICS, 1024)?;
+    test_eq!(ConfigLimits::maximum_diagnostic_count(), 1024)?;
     test_eq!(
         defaults.with_max_diagnostics(usize::MAX).max_diagnostics(),
-        ConfigLimits::MAX_DIAGNOSTICS
+        ConfigLimits::maximum_diagnostic_count()
     )?;
 
     let built = defaults
@@ -229,7 +232,7 @@ fn root_api_validates_full_tree_and_returns_owned_values() -> TestResult<()> {
                 errors
                     .diagnostics()
                     .iter()
-                    .any(|error| error.code() == DiagnosticCode::CONFIG_VALIDATION_ERROR)
+                    .any(|error| error.code() == DiagnosticCode::ConfigValidationError)
             )?;
         }
         value
@@ -286,7 +289,7 @@ fn external_value_operations_return_distinct_normalized_and_validated_types() ->
         invalid_errors
             .diagnostics()
             .iter()
-            .any(|diagnostic| { diagnostic.code() == DiagnosticCode::CONFIG_VALIDATION_ERROR })
+            .any(|diagnostic| { diagnostic.code() == DiagnosticCode::ConfigValidationError })
     )?;
 
     let input = make_value(2)?;
@@ -393,7 +396,7 @@ fn ordinary_normalization_rejects_environment_origins_without_full_validation() 
         errors
             .diagnostics()
             .iter()
-            .any(|diagnostic| { diagnostic.code() == DiagnosticCode::CONFIG_VALUE_ERROR })
+            .any(|diagnostic| { diagnostic.code() == DiagnosticCode::ConfigValueError })
     )?;
     test_assert!(!format!("{errors:?}").contains("UNAUTHORIZED"))?;
     test_assert!(!format!("{errors:?}").contains("provider-value"))?;
@@ -463,15 +466,15 @@ fn provider_failures_and_diagnostic_budget_share_the_public_error_type() -> Test
     for (error, code) in [
         (
             EnvironmentError::HostFailure,
-            DiagnosticCode::CONFIG_ENVIRONMENT_ERROR,
+            DiagnosticCode::ConfigEnvironmentError,
         ),
         (
             EnvironmentError::AllocationFailed,
-            DiagnosticCode::ALLOCATION_FAILED,
+            DiagnosticCode::AllocationFailed,
         ),
         (
             EnvironmentError::ResourceLimit(ResourceLimit::EnvironmentBytes),
-            DiagnosticCode::ENVIRONMENT_BYTES_LIMIT_EXCEEDED,
+            DiagnosticCode::EnvironmentBytesLimitExceeded,
         ),
     ] {
         let mut provider = Provider {
@@ -523,7 +526,7 @@ fn provider_failures_and_diagnostic_budget_share_the_public_error_type() -> Test
             test_assert!(errors.is_truncated())?;
             test_assert!(
                 TestCheck::item(errors.diagnostics(), 0)?.code()
-                    != DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED
+                    != DiagnosticCode::DiagnosticLimitReached
             )?;
         }
         test_eq!(provider.calls, 0)?;
@@ -556,7 +559,7 @@ fn source_limit_stops_before_provider_and_trailing_tokens_fail() -> TestResult<(
     .test_error()?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.code(),
-        DiagnosticCode::SOURCE_BYTES_LIMIT_EXCEEDED
+        DiagnosticCode::SourceBytesLimitExceeded
     )?;
     test_eq!(provider.calls, 0)?;
     let errors = TestOpeo::outcome(|out| {
@@ -573,7 +576,7 @@ fn source_limit_stops_before_provider_and_trailing_tokens_fail() -> TestResult<(
     .test_error()?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.code(),
-        DiagnosticCode::CONFIG_SYNTAX_ERROR
+        DiagnosticCode::ConfigSyntaxError
     )?;
 
     Ok(())

@@ -186,7 +186,7 @@ impl FileSchemaCompileErrors {
         if let Some(limit) = ResourceLimit::from_diagnostic_code(code) {
             return BudgetError::ResourceLimit(limit);
         }
-        if code == DiagnosticCode::ALLOCATION_FAILED {
+        if code == DiagnosticCode::AllocationFailed {
             return BudgetError::Allocation;
         }
         if let Some(capacity) = CapacityExceeded::from_diagnostic_code(code) {

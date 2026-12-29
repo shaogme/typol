@@ -230,7 +230,7 @@ fn diagnostic_rejects_a_path_owned_by_another_execution() -> Result<(), Box<dyn 
     let second = make_budget(1_000)?;
     let mut diagnostic = TestOpeo::call(|out| {
         Diagnostic::try_new(
-            DiagnosticCode::BUDGET_INVARIANT_FAILURE,
+            DiagnosticCode::BudgetInvariantFailure,
             "diagnostic",
             Some(&first),
             out,
@@ -263,12 +263,12 @@ fn failed_emergency_promotion_preserves_the_original_diagnostic_code() -> Result
     let mut path = TestOpeo::call(|out| InstancePath::new(Some(&budget), out))?;
     TestOpeo::call::<BudgetError, _>(|out| path.push_index(0, out))?;
     let mut diagnostic =
-        Diagnostic::emergency(DiagnosticCode::BUDGET_INVARIANT_FAILURE, "internal error");
+        Diagnostic::emergency(DiagnosticCode::BudgetInvariantFailure, "internal error");
     ensure!(matches!(
         TestOpeo::call(|out| diagnostic.try_set_path(Some(path), Some(&budget), out)),
         Err(BudgetError::ResourceLimit(ResourceLimit::WorkspaceBytes))
     ));
-    ensure_eq!(diagnostic.code(), DiagnosticCode::BUDGET_INVARIANT_FAILURE);
+    ensure_eq!(diagnostic.code(), DiagnosticCode::BudgetInvariantFailure);
     ensure!(diagnostic.path().is_none());
     Ok(())
 }
@@ -279,7 +279,7 @@ fn diagnostic_body_labels_and_path_share_one_budget() -> Result<(), Box<dyn Erro
     let initial = budget.workspace_bytes();
     let mut diagnostic = TestOpeo::call(|out| {
         Diagnostic::try_new(
-            DiagnosticCode::BUDGET_INVARIANT_FAILURE,
+            DiagnosticCode::BudgetInvariantFailure,
             "message",
             Some(&budget),
             out,

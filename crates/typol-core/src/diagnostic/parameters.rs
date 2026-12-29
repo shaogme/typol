@@ -3,8 +3,8 @@ use alloc::string::String;
 use core::fmt;
 use u18n::RenderError;
 
-pub const MAX_DIAGNOSTIC_PARAMETERS: usize = 4;
-pub const MAX_DIAGNOSTIC_PARAMETER_NAME_BYTES: usize = 64;
+const MAX_DIAGNOSTIC_PARAMETERS: usize = 4;
+const MAX_DIAGNOSTIC_PARAMETER_NAME_BYTES: usize = 64;
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub enum DiagnosticParameterValue {
@@ -58,6 +58,14 @@ pub struct DiagnosticParameters {
 }
 
 impl DiagnosticParameters {
+    pub const fn max_parameters() -> usize {
+        MAX_DIAGNOSTIC_PARAMETERS
+    }
+
+    pub const fn max_parameter_name_bytes() -> usize {
+        MAX_DIAGNOSTIC_PARAMETER_NAME_BYTES
+    }
+
     pub const fn empty() -> Self {
         Self {
             values: [DiagnosticParameter::unsigned("", 0); MAX_DIAGNOSTIC_PARAMETERS],

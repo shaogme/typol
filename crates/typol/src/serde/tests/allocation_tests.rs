@@ -1,4 +1,4 @@
-use super::support::{Choice, Deep, FieldsEvent, Model, SerdeTestSupport as Support};
+use super::support::{Choice, Deep, FieldsEvent, SerdeTestModel, SerdeTestSupport as Support};
 use crate::{
     TestAssertions, options::ConversionLimits, serde::Model as OpeoModel, test_support::TestValues,
 };
@@ -70,7 +70,7 @@ fn maps_scale_with_a_budgeted_duplicate_index() -> TestResult {
             .map(|number| (format!("key{number:04}"), 7u8))
             .collect();
         let call = Support::session()?;
-        let tree = Model::encode(
+        let tree = SerdeTestModel::encode(
             Support::ty(&schema)?,
             &values,
             &call,
@@ -100,7 +100,7 @@ fn maps_scale_with_a_budgeted_duplicate_index() -> TestResult {
 fn live_capacity_text_and_default_node_limits_are_exact() -> TestResult {
     let schema = Support::compile("entry struct Root { value: string, }")?;
     let call = Support::new_session(ExecutionLimits::new(1000, 4096), 4, 0)?;
-    let tree = Model::encode(
+    let tree = SerdeTestModel::encode(
         Support::ty(&schema)?,
         &"four",
         &call,
@@ -110,7 +110,7 @@ fn live_capacity_text_and_default_node_limits_are_exact() -> TestResult {
     assert_eq!(call.execution().constructed_text_bytes(), 4);
     assert_eq!(
         Support::code(
-            Model::encode(
+            SerdeTestModel::encode(
                 Support::ty(&schema)?,
                 &"x",
                 &call,
@@ -119,11 +119,11 @@ fn live_capacity_text_and_default_node_limits_are_exact() -> TestResult {
             .err()
             .test_value()?
         )?,
-        DiagnosticCode::CONFIG_TEXT_BYTES_LIMIT_EXCEEDED.get()
+        DiagnosticCode::ConfigTextBytesLimitExceeded.get()
     );
     drop(tree);
     let call = Support::session()?;
-    let tree = Model::encode(
+    let tree = SerdeTestModel::encode(
         Support::ty(&schema)?,
         &"four",
         &call,
@@ -136,7 +136,7 @@ fn live_capacity_text_and_default_node_limits_are_exact() -> TestResult {
     drop(call);
     let call = Support::new_session(ExecutionLimits::new(1000, capacity), 4, 0)?;
     drop(
-        Model::encode(
+        SerdeTestModel::encode(
             Support::ty(&schema)?,
             &"four",
             &call,
@@ -148,7 +148,7 @@ fn live_capacity_text_and_default_node_limits_are_exact() -> TestResult {
     let call = Support::new_session(ExecutionLimits::new(1000, capacity - 1), 4, 0)?;
     assert_eq!(
         Support::code(
-            Model::encode(
+            SerdeTestModel::encode(
                 Support::ty(&schema)?,
                 &"four",
                 &call,
@@ -157,12 +157,12 @@ fn live_capacity_text_and_default_node_limits_are_exact() -> TestResult {
             .err()
             .test_value()?
         )?,
-        DiagnosticCode::WORKSPACE_BYTES_LIMIT_EXCEEDED.get()
+        DiagnosticCode::WorkspaceBytesLimitExceeded.get()
     );
     let schema = Support::compile("entry struct Root { value: [u8] = [1, 2], }")?;
     let empty = FieldsEvent::new("Root", &[]);
     assert!(
-        Model::encode(
+        SerdeTestModel::encode(
             schema.entry(),
             &empty,
             &Support::session()?,
@@ -172,7 +172,7 @@ fn live_capacity_text_and_default_node_limits_are_exact() -> TestResult {
     );
     assert_eq!(
         Support::code(
-            Model::encode(
+            SerdeTestModel::encode(
                 schema.entry(),
                 &empty,
                 &Support::session()?,
@@ -181,11 +181,11 @@ fn live_capacity_text_and_default_node_limits_are_exact() -> TestResult {
             .err()
             .test_value()?
         )?,
-        DiagnosticCode::CONFIG_VALUE_NODES_LIMIT_EXCEEDED.get()
+        DiagnosticCode::ConfigValueNodesLimitExceeded.get()
     );
     assert_eq!(
         Support::code(
-            Model::encode(
+            SerdeTestModel::encode(
                 schema.entry(),
                 &empty,
                 &Support::session()?,
@@ -194,7 +194,7 @@ fn live_capacity_text_and_default_node_limits_are_exact() -> TestResult {
             .err()
             .test_value()?
         )?,
-        DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED.get()
+        DiagnosticCode::ConfigValueDepthLimitExceeded.get()
     );
 
     Ok(())
@@ -258,7 +258,7 @@ fn deep_deserialization_and_failure_cleanup_fit_a_small_stack() -> TestResult {
             );
             assert_eq!(
                 Support::code(
-                    Model::decode::<DeepTarget>(
+                    SerdeTestModel::decode::<DeepTarget>(
                         Support::ty(&schema)?,
                         &tree,
                         &Support::session()?,
@@ -267,7 +267,7 @@ fn deep_deserialization_and_failure_cleanup_fit_a_small_stack() -> TestResult {
                     .err()
                     .test_value()?
                 )?,
-                DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED.get()
+                DiagnosticCode::TypeBindingDepthLimitExceeded.get()
             );
             Ok(())
         })

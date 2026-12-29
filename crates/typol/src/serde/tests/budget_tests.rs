@@ -1,4 +1,4 @@
-use super::support::{CustomError, Deep, Model, SerdeTestSupport as Support};
+use super::support::{CustomError, Deep, SerdeTestModel, SerdeTestSupport as Support};
 use crate::{AllocationScope, options::ConversionLimits, test_support::TestValues};
 use serde::{
     Serialize, Serializer,
@@ -20,7 +20,7 @@ fn nested_calls_check_depth_on_a_small_stack() -> TestResult {
         .stack_size(512 * 1024)
         .spawn(move || {
             let call = Support::session()?;
-            let value = Model::encode(
+            let value = SerdeTestModel::encode(
                 Support::ty(&schema)?,
                 &Deep::new(128),
                 &call,
@@ -29,7 +29,7 @@ fn nested_calls_check_depth_on_a_small_stack() -> TestResult {
             .test_value()?;
             assert_eq!(
                 Support::code(
-                    Model::encode(
+                    SerdeTestModel::encode(
                         Support::ty(&schema)?,
                         &Deep::new(128),
                         &call,
@@ -38,7 +38,7 @@ fn nested_calls_check_depth_on_a_small_stack() -> TestResult {
                     .err()
                     .test_value()?
                 )?,
-                DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED.get()
+                DiagnosticCode::TypeBindingDepthLimitExceeded.get()
             );
             drop(value);
             Ok(())
@@ -63,7 +63,7 @@ fn scalar_serde_callbacks_need_no_unmetered_error_slot_pool() -> TestResult {
     let ty = Support::ty(&schema)?;
     let limits = ConversionLimits::new(1, 0).test_value()?;
     let scope = AllocationScope::start(None, false);
-    let decoded = Model::decode::<u8>(ty, &value, &call, limits).test_value()?;
+    let decoded = SerdeTestModel::decode::<u8>(ty, &value, &call, limits).test_value()?;
     let allocations = scope.finish();
     assert_eq!(decoded, 7);
     assert_eq!(allocations.attempts(), 0);
@@ -97,7 +97,7 @@ fn swallowed_errors_cannot_turn_failure_into_success() -> TestResult {
     let schema = Support::compile("entry struct Root { value: string = \"secret default\", }")?;
     assert_eq!(
         Support::code(
-            Model::encode(
+            SerdeTestModel::encode(
                 schema.entry(),
                 &Swallow,
                 &Support::session()?,
@@ -112,7 +112,7 @@ fn swallowed_errors_cannot_turn_failure_into_success() -> TestResult {
     let call = Support::session()?;
     assert_eq!(
         Support::code(
-            Model::encode(
+            SerdeTestModel::encode(
                 Support::ty(&schema)?,
                 &SwallowSequence,
                 &call,
@@ -121,7 +121,7 @@ fn swallowed_errors_cannot_turn_failure_into_success() -> TestResult {
             .err()
             .test_value()?
         )?,
-        DiagnosticCode::TYPE_BINDING_NODES_LIMIT_EXCEEDED.get()
+        DiagnosticCode::TypeBindingNodesLimitExceeded.get()
     );
 
     Ok(())

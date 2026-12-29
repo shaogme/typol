@@ -14,7 +14,9 @@ use typol_i18n::{Language, Translator};
 use typol_syntax::{
     AstAccessError, SchemaParseOptions, SchemaParser, SourcePositionIndex, SyntaxLimits,
 };
-use typol_test_support::*;
+use typol_test_support::{
+    TestFailure, TestOpeo, TestResult, TestValueExt, test_verify, test_verify_eq,
+};
 
 fn execution(operations: &mut TestOperation) -> TestResult<ExecutionBudget> {
     operations
@@ -114,7 +116,7 @@ fn location_failures_preserve_ordinary_errors_and_append_internal_tail() -> Test
         test_verify_eq!(errors.diagnostics().len(), 1);
         test_verify_eq!(
             errors.diagnostics().first().into_test_value()?.code(),
-            DiagnosticCode::SCHEMA_SEMANTIC_ERROR
+            DiagnosticCode::SchemaSemanticError
         );
         test_verify_eq!(
             errors.location_status(),
@@ -164,7 +166,7 @@ fn exhausted_cleanup_never_scans_or_changes_first_reason() -> TestResult {
     test_verify_eq!(errors.diagnostics().len(), 2);
     test_verify_eq!(
         errors.diagnostics().get(1).into_test_value()?.code(),
-        DiagnosticCode::ALLOCATION_FAILED
+        DiagnosticCode::AllocationFailed
     );
     test_verify_eq!(
         errors.location_status(),

@@ -891,7 +891,7 @@ fn schema_parse_options_control_window_and_token_limits() -> TestResult {
         .test_value()?;
     test_assert_eq!(
         diagnostics.diagnostics().first().test_value()?.code(),
-        DiagnosticCode::TOKEN_BYTES_LIMIT_EXCEEDED
+        DiagnosticCode::TokenBytesLimitExceeded
     );
 
     Ok(())

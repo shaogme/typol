@@ -206,9 +206,19 @@ pub mod io {
 
 #[cfg(feature = "std")]
 pub mod std_support {
-    pub use crate::host::*;
     pub use crate::{
         BoundSchema, LoadedSchema, SchemaLoader, TrustedBoundSchema, TypolError, TypolStage,
+        host::{
+            DiagnosticContext, DiagnosticRenderError, DiagnosticRenderer, DiagnosticReport,
+            DiagnosticReportStage, DiagnosticReportTitle, DisplayError, DisplayFailurePoint,
+            DisplayOptions, FileConfigInput, FileConfigInputLimitParams, FileConfigInputLimits,
+            FileSchemaCompilation, FileSchemaCompileErrors, FileSchemaCompileFailure,
+            FileSchemaCompileOptions, FileSchemaCompiler, FileSchemaLimitParams, FileSchemaLimits,
+            FileSchemaResolver, FileSchemaSource, FileSourceWriter, HostError, HostErrorKind,
+            HostFailureStep, HostOperation, ProcessEnvironment, ProcessEnvironmentLimitParams,
+            ProcessEnvironmentLimits, ReadSource, RenderOptions, SafeValueFormatter,
+            SourceNameEditOptions, SourceNameLimits, SourceWriteError, SourceWriteErrorKind,
+        },
     };
 }
 

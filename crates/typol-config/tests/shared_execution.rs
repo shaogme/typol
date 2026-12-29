@@ -1,5 +1,3 @@
-use typol_test_support::TestOpeoOutcome;
-
 use typol_config::{
     ConfigLimits, ConfigParseOptions, ConfigParseRequest, ConfigParser, Environment,
     EnvironmentError, EnvironmentReadContext,
@@ -14,7 +12,10 @@ use typol_schema::{
     SchemaCompileOptions, SchemaCompiler, SchemaResolver, SchemaSource, SourceObserver,
 };
 use typol_semantic::{CompiledSchema, SchemaAccessError};
-use typol_test_support::*;
+use typol_test_support::{
+    TestCheck, TestExtract, TestFailure, TestOpeo, TestOpeoOutcome, TestResult, TestSlot,
+    test_assert, test_eq,
+};
 
 static ENVIRONMENT_TEST_INVARIANT: DiagnosticContext = diagnostic_context!(
     "typol-config-tests",
@@ -245,7 +246,7 @@ fn config_regex_steps_and_workspace_are_isolated_from_caller_budget() -> TestRes
     let failed = observe_regex_parse(&schema, &config, regex_limited, generous)?;
     test_eq!(
         failed.diagnostic,
-        Some(DiagnosticCode::REGEX_EXECUTION_STEPS_LIMIT_EXCEEDED)
+        Some(DiagnosticCode::RegexExecutionStepsLimitExceeded)
     )?;
     test_assert!(failed.failure.is_none())?;
 
@@ -255,7 +256,7 @@ fn config_regex_steps_and_workspace_are_isolated_from_caller_budget() -> TestRes
     let failed = observe_regex_parse(&schema, &config, workspace_limited, generous)?;
     test_eq!(
         failed.diagnostic,
-        Some(DiagnosticCode::REGEX_WORKSPACE_BYTES_LIMIT_EXCEEDED)
+        Some(DiagnosticCode::RegexWorkspaceBytesLimitExceeded)
     )?;
     test_assert!(failed.failure.is_none())?;
     Ok(())
@@ -317,7 +318,7 @@ fn config_regex_steps_accumulate_across_constraints() -> TestResult<()> {
     let exhausted = observe_regex_parse(&pair_schema, pair_config, exact, execution)?;
     test_eq!(
         exhausted.diagnostic,
-        Some(DiagnosticCode::REGEX_EXECUTION_STEPS_LIMIT_EXCEEDED)
+        Some(DiagnosticCode::RegexExecutionStepsLimitExceeded)
     )?;
     test_assert!(exhausted.failure.is_none())?;
     Ok(())
@@ -377,7 +378,7 @@ fn compiled_enum_index_bounds_lookup_work_and_preserves_budget_errors() -> TestR
     .test_error()?;
     test_eq!(
         TestCheck::item(unknown.diagnostics(), 0)?.code(),
-        DiagnosticCode::CONFIG_VALUE_ERROR
+        DiagnosticCode::ConfigValueError
     )?;
 
     let (first_succeeded, first_steps) = parse_variant_with_budget(&schema, "V000", 1_000_000)?;
@@ -589,7 +590,7 @@ fn independent_examples_have_the_same_default_and_explicit_value_results() -> Te
                 errors
                     .diagnostics()
                     .iter()
-                    .all(|d| d.code() == DiagnosticCode::SCHEMA_SEMANTIC_ERROR)
+                    .all(|d| d.code() == DiagnosticCode::SchemaSemanticError)
             )?;
         }
         let source = format!(
@@ -631,7 +632,7 @@ fn independent_examples_have_the_same_default_and_explicit_value_results() -> Te
                 errors
                     .diagnostics()
                     .iter()
-                    .all(|d| d.code() == DiagnosticCode::CONFIG_VALIDATION_ERROR)
+                    .all(|d| d.code() == DiagnosticCode::ConfigValidationError)
             )?;
         }
     }
@@ -799,7 +800,7 @@ fn recovered_schema_uses_exact_host_text_in_independent_defaults() -> TestResult
         .test_error()?;
         test_eq!(errors.diagnostics().len(), expected_count)?;
         test_assert!(errors.diagnostics().iter().all(|d| {
-            d.code() == DiagnosticCode::SCHEMA_SEMANTIC_ERROR
+            d.code() == DiagnosticCode::SchemaSemanticError
                 && !d
                     .message()
                     .unwrap_or("diagnostic rendering failed")

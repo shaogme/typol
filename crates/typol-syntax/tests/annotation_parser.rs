@@ -321,7 +321,7 @@ fn all_annotation_grammar_rejections_remain_syntax_errors() -> TestResult {
         .test_error()?;
         test_assert_eq!(
             errors.diagnostics().first().test_value()?.code(),
-            DiagnosticCode::SCHEMA_SYNTAX_ERROR,
+            DiagnosticCode::SchemaSyntaxError,
             "{annotation}"
         );
     }

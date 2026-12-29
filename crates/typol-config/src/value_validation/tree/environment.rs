@@ -43,7 +43,7 @@ impl EnvironmentReferenceValidator {
             });
         }
         let diagnostic = DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+            code: DiagnosticCode::ConfigValueError,
             message: t! { name: "diagnostic.environment.source_reference_invalid", locale: context.resources.translator }.into(),
             primary: target.span,
             path: None,

@@ -247,7 +247,7 @@ impl ParserControl {
                         },
                         out.reborrow(),
                     )?;
-                    if diagnostic.code() != DiagnosticCode::ALLOCATION_FAILED {
+                    if diagnostic.code() != DiagnosticCode::AllocationFailed {
                         if let Some(frame) = parser.delimiters.last() {
                             SyntaxDiagnostic::try_add_label_message(
                                 &mut diagnostic,
@@ -581,7 +581,7 @@ impl ParserControl {
     ) -> OResult<'slot, Diagnostic> {
         SyntaxDiagnostic::make(
             MessageBuild {
-                code: DiagnosticCode::SCHEMA_SYNTAX_ERROR,
+                code: DiagnosticCode::SchemaSyntaxError,
                 span,
                 budget: &parser.execution,
                 translator: parser.translator,
@@ -599,7 +599,7 @@ impl ParserControl {
     ) -> OResult<'slot, T> {
         let diagnostic = SyntaxDiagnostic::make(
             MessageBuild {
-                code: DiagnosticCode::SCHEMA_SYNTAX_ERROR,
+                code: DiagnosticCode::SchemaSyntaxError,
                 span,
                 budget: &parser.execution,
                 translator: parser.translator,
@@ -633,7 +633,7 @@ impl ParserControl {
 
     pub(crate) fn stopped_error(parser: &ParserState<'_>) -> Diagnostic {
         SyntaxDiagnostic::emergency(
-            DiagnosticCode::SCHEMA_SYNTAX_ERROR,
+            DiagnosticCode::SchemaSyntaxError,
             t! {
                 name: "diagnostic.emergency.syntax_error",
                 locale: parser.translator,
@@ -818,13 +818,13 @@ mod tests {
             call(&mut errors, |out| budget.enter(span, out))
                 .test_error()?
                 .code(),
-            DiagnosticCode::SCHEMA_PARSE_DEPTH_LIMIT_EXCEEDED
+            DiagnosticCode::SchemaParseDepthLimitExceeded
         );
         call(&mut errors, |out| budget.leave(1, span, out)).test_value()?;
         let internal = call(&mut errors, |out| budget.leave(1, span, out)).test_error()?;
         test_assert_eq!(
             internal.code(),
-            DiagnosticCode::SYNTAX_STORAGE_INVARIANT_FAILURE
+            DiagnosticCode::SyntaxStorageInvariantFailure
         );
         let Some(context) = internal.context() else {
             return Err(TestFailure);

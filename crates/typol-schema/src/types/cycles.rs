@@ -550,7 +550,7 @@ impl<'a, 'src, 'd> TypeCycles<'a, 'src, 'd> {
             self.diagnostics,
             |budget_out| {
                 Diagnostic::try_new(
-                    DiagnosticCode::SCHEMA_SEMANTIC_ERROR,
+                    DiagnosticCode::SchemaSemanticError,
                     message,
                     Some(self.context.execution()),
                     budget_out,
@@ -566,7 +566,7 @@ impl<'a, 'src, 'd> TypeCycles<'a, 'src, 'd> {
             Ok(message) => message,
             Err(error) => {
                 let mut failure =
-                    Diagnostic::translation_failure(DiagnosticCode::SCHEMA_SEMANTIC_ERROR, error);
+                    Diagnostic::translation_failure(DiagnosticCode::SchemaSemanticError, error);
                 failure.set_primary(Some(primary));
                 self.diagnostics.push(failure);
                 return Err(out.fail(BuildFailure::empty()));

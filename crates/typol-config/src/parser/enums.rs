@@ -66,7 +66,7 @@ impl<'schema> EnumFrame<'schema> {
             let diagnostic = context_diagnostic(
                 ContextDiagnosticRequest {
                     context,
-                    code: DiagnosticCode::CONFIG_SYNTAX_ERROR,
+                    code: DiagnosticCode::ConfigSyntaxError,
                     message: t! {
                         name: "diagnostic.config.enum_variant_name_expected",
                         locale: context.session.translator(),
@@ -89,7 +89,7 @@ impl<'schema> EnumFrame<'schema> {
         if too_long {
             return Err(out.fail(
                 DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                    code: DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED,
+                    code: DiagnosticCode::StringBytesLimitExceeded,
                     message: t! {
                         name: "diagnostic.config.enum_variant_name_byte_limit",
                         locale: context.session.translator(),
@@ -115,7 +115,7 @@ impl<'schema> EnumFrame<'schema> {
             let diagnostic = context_diagnostic(
                 ContextDiagnosticRequest {
                     context,
-                    code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                    code: DiagnosticCode::ConfigValueError,
                     message: t! {
                         name: "diagnostic.config.enum_variant_undeclared",
                         locale: context.session.translator(),
@@ -208,7 +208,7 @@ impl<'schema> EnumFrame<'schema> {
                     let diagnostic = context_diagnostic(
                         ContextDiagnosticRequest {
                             context,
-                            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                            code: DiagnosticCode::ConfigValueError,
                             message: t! {
                                 name: "diagnostic.config.enum_payload_shape_mismatch",
                                 locale: context.session.translator(),
@@ -260,7 +260,7 @@ impl<'schema> EnumFrame<'schema> {
             let diagnostic = context_diagnostic(
                 ContextDiagnosticRequest {
                     context,
-                    code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                    code: DiagnosticCode::ConfigValueError,
                     message: t! {
                         name: "diagnostic.config.enum_payload_shape_mismatch",
                         locale: context.session.translator(),
@@ -289,7 +289,7 @@ impl<'schema> EnumFrame<'schema> {
             let diagnostic = context_diagnostic(
                 ContextDiagnosticRequest {
                     context,
-                    code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                    code: DiagnosticCode::ConfigValueError,
                     message: t! {
                         name: "diagnostic.config.enum_payload_shape_mismatch",
                         locale: context.session.translator(),
@@ -306,7 +306,7 @@ impl<'schema> EnumFrame<'schema> {
             context,
             ExpectedSymbol {
                 expected: Symbol::RightParen,
-                code: DiagnosticCode::CONFIG_SYNTAX_ERROR,
+                code: DiagnosticCode::ConfigSyntaxError,
                 message: t! {
                     name: "diagnostic.config.expected_enum_payload_close_parenthesis",
                     locale: context.session.translator(),
@@ -391,7 +391,7 @@ fn push_variant_path<'slot>(
     if name.len() > context.limits.max_string_bytes() {
         return Err(out.fail(
             DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                code: DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED,
+                code: DiagnosticCode::StringBytesLimitExceeded,
                 message: t! {
                     name: "diagnostic.config.enum_variant_name_byte_limit",
                     locale: context.session.translator(),
@@ -494,7 +494,7 @@ fn value_error(
         }
         ValueErrorKind::EnvironmentReferenceRequired => {
             DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                code: DiagnosticCode::ConfigValueError,
                 message: t! {
                     name: "diagnostic.config.environment_reference_metadata_required",
                     locale: translator,
@@ -509,7 +509,7 @@ fn value_error(
         }
         ValueErrorKind::DuplicateFieldName => {
             DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                code: DiagnosticCode::ConfigValueError,
                 message: t! {
                     name: "diagnostic.config.duplicate_object_field",
                     locale: translator,
@@ -524,7 +524,7 @@ fn value_error(
         }
         ValueErrorKind::DuplicateMapKey => {
             DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                code: DiagnosticCode::ConfigValueError,
                 message: t! {
                     name: "diagnostic.config.duplicate_map_key",
                     locale: translator,

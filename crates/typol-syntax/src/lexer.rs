@@ -246,7 +246,7 @@ impl<'input> Lexer<'input> {
         let located_span = self.input.span_from(start, out.reborrow())?;
         let mut diagnostic = SyntaxDiagnostic::make(
             MessageBuild {
-                code: DiagnosticCode::LEXICAL_ERROR,
+                code: DiagnosticCode::LexicalError,
                 span: located_span.source_span(),
                 budget: &self.budget,
                 translator: self.translator,

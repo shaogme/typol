@@ -13,9 +13,7 @@ use typol::{
     ProcessEnvironment, ProcessEnvironmentLimits, SchemaLoader, SourceCommitError,
     SourceExpectation, Sourced, TextLayout, Typol, TypolError, TypolOptions, TypolStage,
     ValidatedConfigValue, WriteOptions,
-    binding::{
-        BindOptions, CodecStage, ConversionLimits, MAX_CONVERSION_DEPTH, Typol as TypolTrait,
-    },
+    binding::{BindOptions, CodecStage, ConversionLimits, Typol as TypolTrait},
     config::{
         ConfigFailureStage, ConfigLimits, ConfigParseErrors, ConfigParseRequest, ConfigParser,
         ConfigValidationOptions,
@@ -395,7 +393,8 @@ fn load_error<T>(
 
 #[test]
 fn bound_write_inherits_loaded_conversion_limits_unless_explicitly_overridden() -> TestResult {
-    let loaded_limits = ConversionLimits::new(0, MAX_CONVERSION_DEPTH).test_value()?;
+    let loaded_limits =
+        ConversionLimits::new(0, ConversionLimits::maximum_supported_depth()).test_value()?;
     let loaded = load(
         "entry struct Root { value: u8, optional: option<string> }",
         default_options().with_conversion(loaded_limits),
@@ -931,7 +930,7 @@ fn binding_and_config_read_fail_before_environment_access() -> TestResult {
             .first()
             .test_expect("diagnostic list should not be empty")?
             .code(),
-        DiagnosticCode::TYPE_BINDING_ERROR
+        DiagnosticCode::TypeBindingError
     );
     assert!(errors.host_error().is_none());
     for errors in [
@@ -993,7 +992,7 @@ fn failed_name_snapshot_does_not_block_success_and_preserves_original_errors() -
             .first()
             .test_expect("diagnostic list should not be empty")?
             .code(),
-        DiagnosticCode::TYPE_BINDING_ERROR
+        DiagnosticCode::TypeBindingError
     );
     assert!(errors.source().is_some());
     let encoded = load_value(|mut out| {
@@ -1247,7 +1246,7 @@ fn typed_loading_keeps_parser_and_conversion_on_one_budget() -> TestResult {
             .first()
             .test_expect("diagnostic list should not be empty")?
             .code(),
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED
+        DiagnosticCode::ExecutionStepsLimitExceeded
     );
     Ok(())
 }
@@ -1276,7 +1275,7 @@ fn observer_failure_retains_schema_error_and_name_failure() -> TestResult {
             .first()
             .test_expect("diagnostic list should not be empty")?
             .code(),
-        DiagnosticCode::SCHEMA_SOURCE_COUNT_LIMIT_EXCEEDED
+        DiagnosticCode::SchemaSourceCountLimitExceeded
     );
     Ok(())
 }
@@ -1325,7 +1324,7 @@ fn file_and_memory_compile_failures_retain_name_limits_without_copying() -> Test
             .first()
             .test_expect("diagnostic list should not be empty")?
             .code(),
-        DiagnosticCode::SCHEMA_SOURCE_COUNT_LIMIT_EXCEEDED
+        DiagnosticCode::SchemaSourceCountLimitExceeded
     );
     assert_eq!(
         memory_errors
@@ -1333,7 +1332,7 @@ fn file_and_memory_compile_failures_retain_name_limits_without_copying() -> Test
             .first()
             .test_expect("diagnostic list should not be empty")?
             .code(),
-        DiagnosticCode::SCHEMA_SOURCE_COUNT_LIMIT_EXCEEDED
+        DiagnosticCode::SchemaSourceCountLimitExceeded
     );
     for errors in [&file_errors, &memory_errors] {
         TestOpeo::value(|out| errors.render(RenderOptions::default(), out))?;
@@ -1409,7 +1408,7 @@ fn memory_compile_rejects_foreign_sessions_and_preserves_error_on_render_failure
             .first()
             .test_expect("diagnostic list should not be empty")?
             .code(),
-        DiagnosticCode::SCHEMA_CONTEXT_MISMATCH
+        DiagnosticCode::SchemaContextMismatch
     );
     assert_eq!(
         errors
@@ -1437,7 +1436,7 @@ fn memory_compile_rejects_foreign_sessions_and_preserves_error_on_render_failure
             .first()
             .test_expect("diagnostic list should not be empty")?
             .code(),
-        DiagnosticCode::SCHEMA_CONTEXT_MISMATCH
+        DiagnosticCode::SchemaContextMismatch
     );
     let primary = errors
         .diagnostics()
@@ -1497,7 +1496,7 @@ fn invalid_secret_environment_never_enters_safe_error_outputs() -> TestResult {
                 .first()
                 .test_expect("diagnostic list should not be empty")?
                 .code(),
-            DiagnosticCode::CONFIG_VALUE_ERROR
+            DiagnosticCode::ConfigValueError
         );
     }
     Ok(())
@@ -1710,7 +1709,7 @@ fn reader_budget_and_parse_limits_keep_distinct_error_stages() -> TestResult {
             .first()
             .test_expect("diagnostic list should not be empty")?
             .code(),
-        DiagnosticCode::CONFIG_VALUE_NODES_LIMIT_EXCEEDED
+        DiagnosticCode::ConfigValueNodesLimitExceeded
     );
     Ok(())
 }

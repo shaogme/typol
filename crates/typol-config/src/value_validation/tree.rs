@@ -248,7 +248,7 @@ fn run<'schema, 'slot>(
                         .allows_depth(context.nesting_depth)
                     {
                         return Err(out.fail(DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                            code: DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED,
+                            code: DiagnosticCode::ConfigValueDepthLimitExceeded,
                             message: t! { name: "diagnostic.config.value_tree_nesting_limit", locale: context.resources.translator }.into(),
                             primary: visit.target.span,
                             path: None,

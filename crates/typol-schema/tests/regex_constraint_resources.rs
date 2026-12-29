@@ -1,7 +1,7 @@
 #[path = "support/schema_compile.rs"]
 mod support;
 
-use typol_test_support::*;
+use typol_test_support::{TestExtract, TestResult, test_verify_eq};
 
 use typol_core::{DiagnosticCode, ResourceLimit};
 use typol_policy::{RegexExecutionLimits, RegexLimits, RegexOptions};
@@ -158,7 +158,7 @@ fn attempted_bytes_include_syntax_failures_but_program_count_does_not() -> TestR
     test_verify_eq!(errors.diagnostics().len(), 2);
     test_verify_eq!(
         errors.diagnostics().first().test_value()?.code(),
-        DiagnosticCode::REGEX_SYNTAX_ERROR
+        DiagnosticCode::RegexSyntaxError
     );
     test_verify_eq!(
         errors.diagnostics().get(1).test_value()?.code(),
@@ -171,7 +171,7 @@ fn attempted_bytes_include_syntax_failures_but_program_count_does_not() -> TestR
     test_verify_eq!(errors.diagnostics().len(), 1);
     test_verify_eq!(
         errors.diagnostics().first().test_value()?.code(),
-        DiagnosticCode::REGEX_SYNTAX_ERROR
+        DiagnosticCode::RegexSyntaxError
     );
     Ok(())
 }
@@ -206,7 +206,7 @@ fn exhausted_range_quota_preserves_later_syntax_errors() -> TestResult {
     test_verify_eq!(errors.diagnostics().len(), 1);
     test_verify_eq!(
         errors.diagnostics().first().test_value()?.code(),
-        DiagnosticCode::REGEX_SYNTAX_ERROR
+        DiagnosticCode::RegexSyntaxError
     );
     Ok(())
 }
@@ -221,7 +221,7 @@ fn syntax_errors_are_preserved_when_range_quota_is_zero() -> TestResult {
     test_verify_eq!(errors.diagnostics().len(), 1);
     test_verify_eq!(
         errors.diagnostics().first().test_value()?.code(),
-        DiagnosticCode::REGEX_SYNTAX_ERROR
+        DiagnosticCode::RegexSyntaxError
     );
     Ok(())
 }

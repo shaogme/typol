@@ -209,9 +209,9 @@ impl<'schema> CollectionFrame<'schema> {
             } => {
                 if token.kind() != TokenKind::String {
                     let code = if token.kind() == TokenKind::Identifier {
-                        DiagnosticCode::CONFIG_VALUE_ERROR
+                        DiagnosticCode::ConfigValueError
                     } else {
-                        DiagnosticCode::CONFIG_SYNTAX_ERROR
+                        DiagnosticCode::ConfigSyntaxError
                     };
                     let diagnostic = context_diagnostic(
                         ContextDiagnosticRequest {
@@ -251,7 +251,7 @@ impl<'schema> CollectionFrame<'schema> {
                     let diagnostic = context_diagnostic(
                         ContextDiagnosticRequest {
                             context,
-                            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                            code: DiagnosticCode::ConfigValueError,
                             message: t! {
                                 name: "diagnostic.config.duplicate_map_key",
                                 locale: context.session.translator(),
@@ -269,7 +269,7 @@ impl<'schema> CollectionFrame<'schema> {
                     context,
                     ExpectedSymbol {
                         expected: Symbol::Colon,
-                        code: DiagnosticCode::CONFIG_SYNTAX_ERROR,
+                        code: DiagnosticCode::ConfigSyntaxError,
                         message: t! {
                             name: "diagnostic.config.expected_map_key_colon",
                             locale: context.session.translator(),
@@ -378,7 +378,7 @@ impl<'schema> CollectionFrame<'schema> {
                             LiteralDiagnostic::fixed_array_length_mismatch(
                                 FixedArrayLengthMismatchRequest {
                                     context,
-                                    code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                                    code: DiagnosticCode::ConfigValueError,
                                     expected: u64::from(expected_length),
                                     actual: values.len(),
                                     span: close_span,
@@ -457,7 +457,7 @@ fn item_boundary<'slot>(
     let diagnostic = context_diagnostic(
         ContextDiagnosticRequest {
             context,
-            code: DiagnosticCode::CONFIG_SYNTAX_ERROR,
+            code: DiagnosticCode::ConfigSyntaxError,
             message: t! {
                 name: "diagnostic.syntax.expected_punctuation",
                 locale: context.session.translator(),
@@ -480,7 +480,7 @@ fn check_name<'slot, 'borrow>(
     if name.len() > context.limits.max_string_bytes() {
         return Err(out.fail(
             DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                code: DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED,
+                code: DiagnosticCode::StringBytesLimitExceeded,
                 message: t! {
                     name: "diagnostic.config.name_byte_limit",
                     locale: context.session.translator(),
@@ -529,7 +529,7 @@ fn container_error(
         }
         ValueErrorKind::EnvironmentReferenceRequired => {
             DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                code: DiagnosticCode::ConfigValueError,
                 message: t! {
                     name: "diagnostic.config.environment_reference_metadata_required",
                     locale: translator,
@@ -544,7 +544,7 @@ fn container_error(
         }
         ValueErrorKind::DuplicateFieldName => {
             DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                code: DiagnosticCode::ConfigValueError,
                 message: t! {
                     name: "diagnostic.config.duplicate_object_field",
                     locale: translator,
@@ -559,7 +559,7 @@ fn container_error(
         }
         ValueErrorKind::DuplicateMapKey => {
             DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                code: DiagnosticCode::ConfigValueError,
                 message: t! {
                     name: "diagnostic.config.duplicate_map_key",
                     locale: translator,
@@ -699,7 +699,7 @@ impl ContainerSupport {
         if name.len() > context.limits.max_string_bytes() {
             return Err(out.fail(
                 DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                    code: DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED,
+                    code: DiagnosticCode::StringBytesLimitExceeded,
                     message: t! {
                         name: "diagnostic.config.field_name_byte_limit",
                         locale: context.session.translator(),
@@ -741,7 +741,7 @@ impl ContainerSupport {
         )?;
         Ok(DiagnosticFactory::make_diagnostic(
             DetailedDiagnosticRequest {
-                code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                code: DiagnosticCode::ConfigValueError,
                 message: t! {
                     name: "diagnostic.config.required_field_missing",
                     locale: context.session.translator(),

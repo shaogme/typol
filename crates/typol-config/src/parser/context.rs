@@ -287,7 +287,7 @@ impl ParserControl {
                     ParserControl::resource_diagnostic(
                         context,
                         ResourceDiagnosticRequest {
-                            code: DiagnosticCode::CONFIG_VALUE_CAPACITY_EXCEEDED,
+                            code: DiagnosticCode::ConfigValueCapacityExceeded,
                             message: "configuration value node count exceeded the limit",
                             span,
                             value_source,
@@ -306,7 +306,7 @@ impl ParserControl {
                     ParserControl::resource_diagnostic(
                         context,
                         ResourceDiagnosticRequest {
-                            code: DiagnosticCode::CONFIG_VALUE_NODES_LIMIT_EXCEEDED,
+                            code: DiagnosticCode::ConfigValueNodesLimitExceeded,
                             message: "configuration value node count exceeded the limit",
                             span,
                             value_source,
@@ -338,7 +338,7 @@ impl ParserControl {
                 ParserControl::resource_diagnostic(
                     context,
                     ResourceDiagnosticRequest {
-                        code: DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED,
+                        code: DiagnosticCode::ConfigValueDepthLimitExceeded,
                         message: "configuration nesting depth exceeded the limit",
                         span,
                         value_source,
@@ -364,7 +364,7 @@ impl ParserControl {
                     ParserControl::resource_diagnostic(
                         context,
                         ResourceDiagnosticRequest {
-                            code: DiagnosticCode::CONFIG_PARSER_INVARIANT_FAILURE,
+                            code: DiagnosticCode::ConfigParserInvariantFailure,
                             message: "configuration nesting depth exceeded the limit",
                             span,
                             value_source,

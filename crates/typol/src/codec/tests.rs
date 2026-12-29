@@ -158,7 +158,7 @@ fn allocation_encode(outcome: TestOpeoOutcome<String, CodecErrors>) -> TestResul
         }
         TestOpeoOutcome::Error(errors)
             if errors.diagnostics().last().is_some_and(|diagnostic| {
-                diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED
+                diagnostic.code() == DiagnosticCode::AllocationFailed
             }) =>
         {
             Ok(())
@@ -486,7 +486,7 @@ fn output_steps_capacity_and_text_limits_are_atomic() -> TestResult {
                 assert!(!success);
                 assert_eq!(
                     BindingTestSupport::code(error)?,
-                    DiagnosticCode::CONFIG_FORMAT_OUTPUT_BYTES_LIMIT_EXCEEDED.get()
+                    DiagnosticCode::ConfigFormatOutputBytesLimitExceeded.get()
                 );
             }
         }
@@ -509,28 +509,28 @@ fn output_steps_capacity_and_text_limits_are_atomic() -> TestResult {
             capacity: peak,
             text: 10,
             succeeds: true,
-            expected_code: DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED,
+            expected_code: DiagnosticCode::ExecutionStepsLimitExceeded,
         },
         EncodingLimitsCase {
             steps: steps - 1,
             capacity: peak,
             text: 10,
             succeeds: false,
-            expected_code: DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED,
+            expected_code: DiagnosticCode::ExecutionStepsLimitExceeded,
         },
         EncodingLimitsCase {
             steps,
             capacity: peak - 1,
             text: 10,
             succeeds: false,
-            expected_code: DiagnosticCode::WORKSPACE_BYTES_LIMIT_EXCEEDED,
+            expected_code: DiagnosticCode::WorkspaceBytesLimitExceeded,
         },
         EncodingLimitsCase {
             steps,
             capacity: peak,
             text: 9,
             succeeds: false,
-            expected_code: DiagnosticCode::CONFIG_TEXT_BYTES_LIMIT_EXCEEDED,
+            expected_code: DiagnosticCode::ConfigTextBytesLimitExceeded,
         },
     ] {
         let mut call = session_with_limits(
@@ -661,7 +661,7 @@ fn prior_session_work_is_not_reset_by_encoding() -> TestResult {
     )?;
     assert_eq!(
         BindingTestSupport::code(encode_error(&mut verified)?)?,
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED.get()
+        DiagnosticCode::ExecutionStepsLimitExceeded.get()
     );
     Ok(())
 }
@@ -692,7 +692,7 @@ fn sorting_and_unicode_scanning_can_stop_midway_without_leaks() -> TestResult {
         )?;
         assert_eq!(
             BindingTestSupport::code(encode_error(&mut verified)?)?,
-            DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED.get()
+            DiagnosticCode::ExecutionStepsLimitExceeded.get()
         );
         assert_eq!(shared.workspace_bytes(), initial);
     }
@@ -792,7 +792,7 @@ fn float_spelling_uses_original_width_and_expands_exponents() -> TestResult {
         )?;
         assert_eq!(
             BindingTestSupport::code(encode_error(&mut verified)?)?,
-            DiagnosticCode::CONFIG_FORMAT_OUTPUT_BYTES_LIMIT_EXCEEDED.get()
+            DiagnosticCode::ConfigFormatOutputBytesLimitExceeded.get()
         );
     }
     Ok(())

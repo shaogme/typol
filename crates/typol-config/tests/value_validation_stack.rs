@@ -9,7 +9,10 @@ use typol_schema::{
     SchemaCompileOptions, SchemaCompiler, SchemaLimits, SchemaResolver, SchemaSource,
     SourceObserver,
 };
-use typol_test_support::*;
+use typol_test_support::{
+    FieldValue, TestCheck, TestExtract, TestFailure, TestOpeo, TestResult, TestSlot, ValueFactory,
+    test_eq,
+};
 
 struct ValueSlots {
     allocations: TestSlot<AllocationError>,
@@ -138,7 +141,7 @@ fn deep_dynamic_trees_use_an_explicit_stack_and_cleanup_on_failure() -> TestResu
             };
             test_eq!(
                 TestCheck::item(caught.diagnostics(), 0)?.code(),
-                DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED
+                DiagnosticCode::ConfigValueDepthLimitExceeded
             )?;
             Ok(())
         })

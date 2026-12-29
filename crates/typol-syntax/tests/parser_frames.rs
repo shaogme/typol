@@ -118,7 +118,7 @@ fn check_limit(source: &str, limit: usize, required: usize, errors: &mut TestErr
         let errors = result.test_error()?;
         test_assert_eq!(
             errors.diagnostics().next_back().test_value()?.code(),
-            DiagnosticCode::SCHEMA_PARSE_DEPTH_LIMIT_EXCEEDED,
+            DiagnosticCode::SchemaParseDepthLimitExceeded,
             "limit={limit}, required={required}, source={source}"
         );
     }
@@ -270,7 +270,7 @@ fn mixed_type_frames_preserve_array_lengths_and_recovery_releases_prefix_frames(
             syntax_errors
                 .diagnostics()
                 .iter()
-                .all(|error| error.code() == DiagnosticCode::SCHEMA_SYNTAX_ERROR)
+                .all(|error| error.code() == DiagnosticCode::SchemaSyntaxError)
         );
         let broken_start = source.rfind("broken").test_value()?;
         let mut recovered_broken_declaration = false;
@@ -320,7 +320,7 @@ fn completed_child_frames_keep_comparison_scope_and_postfix_binding() -> TestRes
                 .first()
                 .test_value()?
                 .code(),
-            DiagnosticCode::SCHEMA_SYNTAX_ERROR
+            DiagnosticCode::SchemaSyntaxError
         );
     }
     let source = "entry struct A {} @assert((1 + 2) * 3 - 4 - 5, \"rule\")";
@@ -399,7 +399,7 @@ fn parser_stack_child() -> TestResult {
                     parse(&mut errors, &source, &limits, &execution).test_error()?;
                 test_assert_eq!(
                     syntax_errors.diagnostics().next_back().test_value()?.code(),
-                    DiagnosticCode::SCHEMA_SYNTAX_ERROR
+                    DiagnosticCode::SchemaSyntaxError
                 );
             }
 

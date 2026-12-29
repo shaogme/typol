@@ -8,10 +8,10 @@ use typol_schema::SchemaCompileOptions;
 use typol_std::{FileConfigInputLimits, FileSchemaLimits, SourceNameEditOptions, SourceNameLimits};
 
 /// Maximum nesting depth for library-managed synchronous binding and conversion contexts; it does not limit Rust recursion inside handwritten callbacks.
-pub const MAX_CONVERSION_DEPTH: usize = 128;
+const MAX_CONVERSION_DEPTH: usize = 128;
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 /// Error returned when the requested depth exceeds the limit accepted by library-managed conversion contexts.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ConversionLimitError {
     requested_depth: usize,
     maximum_depth: usize,
@@ -48,8 +48,8 @@ impl fmt::Display for ConversionLimitError {
 
 impl Error for ConversionLimitError {}
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 /// Error returned when binding depth exceeds the synchronous recursion limit.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct BindingLimitError {
     requested_depth: usize,
     maximum_depth: usize,
@@ -96,6 +96,10 @@ pub struct ConversionLimits {
 }
 
 impl ConversionLimits {
+    pub const fn maximum_supported_depth() -> usize {
+        MAX_CONVERSION_DEPTH
+    }
+
     /// Creates conversion limits after validating the depth.
     pub const fn new(nodes: usize, depth: usize) -> Result<Self, ConversionLimitError> {
         if depth > MAX_CONVERSION_DEPTH {

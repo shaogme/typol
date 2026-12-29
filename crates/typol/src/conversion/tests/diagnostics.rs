@@ -1,4 +1,4 @@
-use super::{Choice, ConversionTestSupport, ENUM_SCHEMA, Pair};
+use super::{Choice, ConversionTestSupport, Pair};
 use crate::{
     BindingTestRoot as Root, BindingTestSupport,
     binding::ConversionErrorKind,
@@ -131,7 +131,7 @@ fn nested_shape_mismatch_reports_field_and_array_index() -> TestResult {
         errors.conversion_error_kind(),
         Some(ConversionErrorKind::ValueShapeMismatch)
     );
-    assert_eq!(diagnostic.code(), DiagnosticCode::RUST_CONVERSION_ERROR);
+    assert_eq!(diagnostic.code(), DiagnosticCode::RustConversionError);
     let message = diagnostic.message().test_value()?;
     assert!(message.contains("expected: u8"));
     assert!(message.contains("actual: signed integer"));
@@ -155,7 +155,7 @@ fn nested_shape_mismatch_reports_field_and_array_index() -> TestResult {
 
 #[test]
 fn enum_payload_mismatch_reports_the_schema_variant() -> TestResult {
-    let schema = BindingTestSupport::compile(ENUM_SCHEMA)?;
+    let schema = BindingTestSupport::compile(ConversionTestSupport::enum_schema())?;
     let binding = BindingTestSupport::bind::<Root<Choice>>(&schema, BindOptions::default())?;
     let session = BindingTestSupport::codec_session()?;
     let input = dynamic(TestValues::enumeration_unmetered(

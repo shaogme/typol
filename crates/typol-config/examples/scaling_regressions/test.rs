@@ -2,7 +2,7 @@ mod workloads;
 
 use typol_config::{ConfigParseErrors, ConfigParseOptions, opeo::ErrSlot};
 use typol_core::{ConfigValue, DiagnosticCode, ExecutionLimits, ValueKind};
-use typol_test_support::*;
+use typol_test_support::{TestExtract, TestFailure, TestResult, test_assert, test_eq};
 
 use workloads::{Provider, Workload, WorkloadBuildError, WorkloadCase};
 
@@ -128,7 +128,7 @@ fn many_item_errors_preserve_source_order_and_owned_unicode_locations() -> TestR
             drop(workload);
             let mut previous_column = 0;
             for (index, error) in errors.diagnostics().iter().enumerate() {
-                test_eq!(error.code(), DiagnosticCode::CONFIG_VALIDATION_ERROR)?;
+                test_eq!(error.code(), DiagnosticCode::ConfigValidationError)?;
                 test_eq!(
                     error
                         .path()
@@ -225,7 +225,7 @@ fn large_environment_values_use_the_same_default_step_balance_and_stop_later_rea
         run_workload(&workload, ConfigParseOptions::default(), &mut provider).test_error()?;
     test_eq!(
         errors.diagnostics().last().test_value()?.code(),
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED
+        DiagnosticCode::ExecutionStepsLimitExceeded
     )?;
     test_assert!(provider.calls() < 256)?;
 

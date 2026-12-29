@@ -154,7 +154,7 @@ fn each_single_and_persistent_allocation_failure_releases_the_entire_output()
     }
     let message = "Ḁḁ\u{1b}\n".repeat(1024);
     let diagnostics = [ErrSlot::<BudgetError>::new().call(|out| {
-        Diagnostic::try_new(DiagnosticCode::CONFIG_VALIDATION_ERROR, &message, None, out)
+        Diagnostic::try_new(DiagnosticCode::ConfigValidationError, &message, None, out)
     })?];
     let baseline = measure(&diagnostics, None, false, RenderOptions::default());
     ensure!(baseline.error.is_none());
@@ -205,10 +205,7 @@ fn each_single_and_persistent_allocation_failure_releases_the_entire_output()
             ensure_eq!(failed.retained, 0);
         }
     }
-    ensure_eq!(
-        diagnostics[0].code(),
-        DiagnosticCode::CONFIG_VALIDATION_ERROR
-    );
+    ensure_eq!(diagnostics[0].code(), DiagnosticCode::ConfigValidationError);
 
     Ok(())
 }

@@ -1,7 +1,7 @@
 #[path = "support/schema_compile.rs"]
 mod support;
 
-use typol_test_support::*;
+use typol_test_support::{TestExtract, TestResult, test_verify, test_verify_eq};
 
 use typol_core::{DiagnosticCode, ExecutionBudget, ExecutionLimits, SourceId};
 use typol_schema::SchemaLimits;
@@ -15,7 +15,7 @@ fn maps_invalid_pattern_to_redacted_schema_diagnostic() -> TestResult {
         support::SchemaCompileTestSupport::compile(31, source, &limits).test_error()?;
 
     let first = diagnostic.diagnostics().first().test_value()?;
-    test_verify_eq!(first.code(), DiagnosticCode::REGEX_SYNTAX_ERROR);
+    test_verify_eq!(first.code(), DiagnosticCode::RegexSyntaxError);
     test_verify!(first.primary().is_some());
     test_verify!(!first.message().test_value()?.contains("secret"));
     test_verify!(!first.message().test_value()?.contains("["));
@@ -40,7 +40,7 @@ fn rejects_incompatible_types_and_invalid_argument_shapes() -> TestResult {
         support::SchemaCompileTestSupport::compile(32, invalid_target, &limits).test_error()?;
     test_verify_eq!(
         diagnostic.diagnostics().first().test_value()?.code(),
-        DiagnosticCode::SCHEMA_SEMANTIC_ERROR
+        DiagnosticCode::SchemaSemanticError
     );
 
     let invalid_shape = r#"entry struct Settings { name: string @regex(pattern = "name") }"#;
@@ -56,7 +56,7 @@ fn rejects_incompatible_types_and_invalid_argument_shapes() -> TestResult {
     .test_error()?;
     test_verify_eq!(
         errors.diagnostics().first().test_value()?.code(),
-        DiagnosticCode::SCHEMA_SYNTAX_ERROR
+        DiagnosticCode::SchemaSyntaxError
     );
     Ok(())
 }
@@ -73,7 +73,7 @@ fn a_failure_returns_no_partial_collection() -> TestResult {
 
     test_verify_eq!(
         diagnostic.diagnostics().first().test_value()?.code(),
-        DiagnosticCode::REGEX_SYNTAX_ERROR
+        DiagnosticCode::RegexSyntaxError
     );
     Ok(())
 }

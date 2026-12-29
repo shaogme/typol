@@ -281,7 +281,7 @@ impl Commands {
                 let terminal = errors.diagnostics().any(|diagnostic| {
                     let code = diagnostic.code();
                     code.is_resource_limit()
-                        || code == DiagnosticCode::ALLOCATION_FAILED
+                        || code == DiagnosticCode::AllocationFailed
                         || code.is_capacity_exceeded()
                         || code.is_internal_error()
                 });

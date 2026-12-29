@@ -13,7 +13,10 @@ use typol_semantic::{
     ComparisonOptions, CompiledSchema, Constraint, ConstraintData, ConstraintKind, EffectiveRules,
     EvalError, FieldView, NumberValue, SchemaAccessError, TypeKind, TypeView,
 };
-use typol_test_support::*;
+use typol_test_support::{
+    OwnedReadSource, TestExtract, TestFailure, TestOpeo, TestResult, test_verify, test_verify_eq,
+    test_verify_ne,
+};
 
 #[derive(Debug, PartialEq, Eq)]
 struct SourceNotification {

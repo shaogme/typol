@@ -16,7 +16,7 @@ use typol_schema::{
     SourceObserver,
 };
 use typol_semantic::CompiledSchema;
-use typol_test_support::*;
+use typol_test_support::{TestExtract, TestFailure, TestOpeo, TestResult, test_assert, test_eq};
 
 #[derive(Clone, Copy, Default)]
 struct AllocationState {

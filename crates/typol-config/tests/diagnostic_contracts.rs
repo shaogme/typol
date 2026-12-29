@@ -14,7 +14,10 @@ use typol_schema::{
     SchemaCompileOptions, SchemaCompiler, SchemaResolver, SchemaSource, SourceObserver,
 };
 use typol_semantic::CompiledSchema;
-use typol_test_support::*;
+use typol_test_support::{
+    TestCheck, TestExpect, TestExtract, TestFailure, TestOpeo, TestResult, ValueViewInput,
+    test_assert, test_eq, test_ne,
+};
 
 #[derive(Clone, Copy)]
 struct TestLimits {
@@ -141,7 +144,7 @@ fn conversion_diagnostic_with_path(
             path.push_field(field, out.reborrow())?;
         }
         let mut diagnostic = Diagnostic::try_new(
-            DiagnosticCode::RUST_CONVERSION_ERROR,
+            DiagnosticCode::RustConversionError,
             "Rust value conversion failed",
             Some(budget),
             out.reborrow(),
@@ -254,10 +257,7 @@ fn config_regex_diagnostic_hides_secret_map_key() -> TestResult<()> {
     .map(|value| value.into_config_value())
     .test_error()?;
     let safe = TestCheck::item(errors.diagnostics(), 0)?;
-    test_eq!(
-        safe.code(),
-        DiagnosticCode::REGEX_SEARCH_STEPS_LIMIT_EXCEEDED
-    )?;
+    test_eq!(safe.code(), DiagnosticCode::RegexSearchStepsLimitExceeded)?;
     test_eq!(safe.kind().id(), "typol.validation.regex_execution_failed")?;
     test_eq!(safe.message().test_value()?, "value is hidden")?;
     test_eq!(safe.path().test_value()?.len(), 1)?;
@@ -303,7 +303,7 @@ fn conversion_redaction_clears_unresolved_paths_and_fails_closed_on_budget() -> 
         }
         Err(error) => error,
     };
-    test_eq!(safe.code(), DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED)?;
+    test_eq!(safe.code(), DiagnosticCode::ExecutionStepsLimitExceeded)?;
     test_assert!(safe.path().is_none())?;
     Ok(())
 }
@@ -332,37 +332,37 @@ fn fallback_errors_point_to_literal_before_provider_read() -> TestResult<()> {
         FallbackCase {
             declaration: "u8 @min(2)",
             literal: "1",
-            code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            code: DiagnosticCode::ConfigValidationError,
         },
         FallbackCase {
             declaration: "i8 @min(0)",
             literal: "-1",
-            code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            code: DiagnosticCode::ConfigValidationError,
         },
         FallbackCase {
             declaration: r#"string @regex("^x$")"#,
             literal: r#""a\n""#,
-            code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            code: DiagnosticCode::ConfigValidationError,
         },
         FallbackCase {
             declaration: "option<u8> @min(2)",
             literal: "1",
-            code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            code: DiagnosticCode::ConfigValidationError,
         },
         FallbackCase {
             declaration: "u8",
             literal: "256",
-            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+            code: DiagnosticCode::ConfigValueError,
         },
         FallbackCase {
             declaration: "bool",
             literal: "1",
-            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+            code: DiagnosticCode::ConfigValueError,
         },
         FallbackCase {
             declaration: "u8",
             literal: "true",
-            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+            code: DiagnosticCode::ConfigValueError,
         },
     ];
     for case in cases {
@@ -455,7 +455,7 @@ fn environment_bytes_preserve_per_name_limit_and_cache_reuse() -> TestResult<()>
     .test_error()?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.code(),
-        DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED
+        DiagnosticCode::StringBytesLimitExceeded
     )?;
     test_eq!(provider.names, ["A"])?;
 
@@ -530,7 +530,7 @@ fn single_regex_limit_is_independent_of_shared_budget() -> TestResult<()> {
     .test_error()?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.code(),
-        DiagnosticCode::REGEX_SEARCH_STEPS_LIMIT_EXCEEDED
+        DiagnosticCode::RegexSearchStepsLimitExceeded
     )?;
     test_assert!(provider.names.is_empty())?;
 
@@ -624,7 +624,7 @@ fn assertion_diagnostics_follow_source_order_and_keep_terminal_slot_last() -> Te
     test_eq!(errors.diagnostics().len(), 2)?;
     test_eq!(
         errors.diagnostics().last().test_value()?.code(),
-        DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED
+        DiagnosticCode::DiagnosticLimitReached
     )?;
 
     Ok(())
@@ -660,7 +660,7 @@ fn inherited_option_rules_keep_identity_order_and_each_instance_runs_once() -> T
         .zip(["second", "first"])
     {
         for (diagnostic, rule) in diagnostics.iter().zip(["@min(3)", "@min(4)", "@min(2)"]) {
-            test_eq!(diagnostic.code(), DiagnosticCode::CONFIG_VALIDATION_ERROR)?;
+            test_eq!(diagnostic.code(), DiagnosticCode::ConfigValidationError)?;
             test_eq!(
                 primary_text(schema_text, TestCheck::item(diagnostic.labels(), 0)?.span())?,
                 rule
@@ -700,11 +700,11 @@ fn terminal_resource_and_allocation_causes_take_priority_over_summary() -> TestR
         for (error, code) in [
             (
                 EnvironmentError::ResourceLimit(ResourceLimit::EnvironmentBytes),
-                DiagnosticCode::ENVIRONMENT_BYTES_LIMIT_EXCEEDED,
+                DiagnosticCode::EnvironmentBytesLimitExceeded,
             ),
             (
                 EnvironmentError::AllocationFailed,
-                DiagnosticCode::ALLOCATION_FAILED,
+                DiagnosticCode::AllocationFailed,
             ),
         ] {
             let mut provider = FailingProvider { error, calls: 0 };
@@ -731,12 +731,17 @@ fn terminal_resource_and_allocation_causes_take_priority_over_summary() -> TestR
             test_assert!(!errors.diagnostics().is_empty())?;
             test_assert!(errors.diagnostics().len() <= budget.max(1))?;
             test_eq!(errors.diagnostics().last().test_value()?.code(), code)?;
-            test_assert!(errors.diagnostics().iter().all(|diagnostic| diagnostic.code() != DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED))?;
-            if budget > 1 && code == DiagnosticCode::ENVIRONMENT_BYTES_LIMIT_EXCEEDED {
+            test_assert!(
+                errors
+                    .diagnostics()
+                    .iter()
+                    .all(|diagnostic| diagnostic.code() != DiagnosticCode::DiagnosticLimitReached)
+            )?;
+            if budget > 1 && code == DiagnosticCode::EnvironmentBytesLimitExceeded {
                 test_eq!(errors.diagnostics().len(), 2)?;
                 test_eq!(
                     TestCheck::item(errors.diagnostics(), 0)?.code(),
-                    DiagnosticCode::CONFIG_VALUE_ERROR
+                    DiagnosticCode::ConfigValueError
                 )?;
             }
         }

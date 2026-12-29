@@ -370,12 +370,12 @@ impl LoadedSchema {
         )
     }
 
-    #[cfg(feature = "std")]
     /// Writes a file using the document's retained source snapshot as the expectation.
     ///
     /// A local filesystem that cannot atomically compare that snapshot with the target returns
     /// `AtomicReplaceUnsupported`. Use `write_file_with_expectation` to choose an explicit
     /// overwrite policy when that behavior is intended.
+    #[cfg(feature = "std")]
     pub fn write_file(
         &self,
         document: &mut ConfigDocument<'_>,
@@ -384,8 +384,8 @@ impl LoadedSchema {
         self.write_file_with_expectation(document, path, document.source_expectation())
     }
 
-    #[cfg(feature = "std")]
     /// Writes a file using an explicit target expectation and the configured file/source limit.
+    #[cfg(feature = "std")]
     pub fn write_file_with_expectation(
         &self,
         document: &mut ConfigDocument<'_>,

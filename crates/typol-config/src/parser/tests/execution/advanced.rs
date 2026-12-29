@@ -16,7 +16,10 @@ use typol_semantic::{
     ExpressionKind, ExpressionView, Numeric, SchemaAccessError, SchemaBindings as Bindings,
     SchemaComparison, SchemaEvaluator as Evaluator, SchemaValue as EvalValue,
 };
-use typol_test_support::*;
+use typol_test_support::{
+    TestExpect, TestExtract, TestFailure, TestOpeoOutcome, TestResult, TestSlot, ValueFactory,
+    test_assert, test_eq,
+};
 
 static EXECUTION_TEST_INVARIANT: DiagnosticContext = diagnostic_context!(
     "typol-config-tests",

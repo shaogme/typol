@@ -314,7 +314,7 @@ impl DiagnosticCollector {
         message: impl Into<DiagnosticMessage<'message>>,
         span: SourceSpan,
     ) -> Diagnostic {
-        self.make(DiagnosticCode::SCHEMA_SEMANTIC_ERROR, message, Some(span))
+        self.make(DiagnosticCode::SchemaSemanticError, message, Some(span))
     }
 
     pub(crate) fn make<'message>(
@@ -368,7 +368,7 @@ impl DiagnosticCollector {
         earlier: DuplicateLabel<'message>,
     ) -> Diagnostic {
         let mut diagnostic = self.make_semantic(message, span);
-        if diagnostic.code() != DiagnosticCode::SCHEMA_SEMANTIC_ERROR {
+        if diagnostic.code() != DiagnosticCode::SchemaSemanticError {
             return diagnostic;
         }
         let DuplicateLabel {
@@ -378,7 +378,7 @@ impl DiagnosticCollector {
         } = earlier;
         if let Some(error) = earlier_message.failure() {
             let mut failure =
-                Diagnostic::translation_failure(DiagnosticCode::SCHEMA_SEMANTIC_ERROR, error);
+                Diagnostic::translation_failure(DiagnosticCode::SchemaSemanticError, error);
             failure.set_primary(Some(span));
             return failure;
         }
@@ -407,7 +407,7 @@ impl DiagnosticCollector {
             || diagnostic.code().is_internal_error()
             || matches!(
                 diagnostic.code(),
-                DiagnosticCode::ALLOCATION_FAILED | DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED
+                DiagnosticCode::AllocationFailed | DiagnosticCode::DiagnosticLimitReached
             )
             || diagnostic.message().is_err();
         if fatal {

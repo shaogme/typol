@@ -3,7 +3,7 @@ mod schema_support;
 
 use typol_core::{DiagnosticCode, ExcerptLimits, ExcerptStatus, SourceId};
 use typol_schema::{SchemaCompileOptions, SchemaLimits, SchemaSource};
-use typol_test_support::*;
+use typol_test_support::{TestExtract, TestResult, test_assert, test_eq, test_ne};
 
 #[test]
 fn failed_compilation_masks_defaults_before_source_drop() -> TestResult {
@@ -98,7 +98,7 @@ fn invalid_ast_and_zero_snapshot_budget_preserve_schema_diagnostics() -> TestRes
             errors
                 .diagnostics()
                 .iter()
-                .all(|diagnostic| diagnostic.code() != DiagnosticCode::ALLOCATION_FAILED)
+                .all(|diagnostic| diagnostic.code() != DiagnosticCode::AllocationFailed)
         )?;
     }
     Ok(())

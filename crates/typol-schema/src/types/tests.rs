@@ -22,7 +22,9 @@ use crate::{
     types::{ResolvedTypeGraph, ResolvedTypeKind, TypeGraphCompiler, model::AliasLinkId},
 };
 use opeo::{ErrSlot, OResult, Out};
-use typol_test_support::*;
+use typol_test_support::{
+    TestExtract, TestFailure, TestResult, TestValueExt, test_verify, test_verify_eq,
+};
 
 struct EmptyResolver;
 
@@ -281,7 +283,7 @@ fn interns_many_reverse_ordered_shapes_with_bounded_work() -> TestResult {
 fn detects_alias_cycles_with_related_declarations() -> TestResult {
     let source = "type First = Second; type Second = First; entry struct Root { value: First, }";
     let diagnostic = single_diagnostic(source).into_test_value()?;
-    test_verify_eq!(diagnostic.code(), DiagnosticCode::SCHEMA_SEMANTIC_ERROR);
+    test_verify_eq!(diagnostic.code(), DiagnosticCode::SchemaSemanticError);
     test_verify_eq!(diagnostic.labels().len(), 2);
     assert_primary_text(source, &diagnostic, "First").into_test_value()?;
 
@@ -320,7 +322,7 @@ fn constructibility_work_scales_with_dependency_edges() -> TestResult {
 fn rejects_recursive_types_without_finite_values() -> TestResult {
     let source = "entry struct Loop { next: Loop, }";
     let diagnostic = single_diagnostic(source).into_test_value()?;
-    test_verify_eq!(diagnostic.code(), DiagnosticCode::SCHEMA_SEMANTIC_ERROR);
+    test_verify_eq!(diagnostic.code(), DiagnosticCode::SchemaSemanticError);
     test_verify_eq!(
         diagnostic.message().test_value()?,
         "recursive type has no finite value"
@@ -328,7 +330,7 @@ fn rejects_recursive_types_without_finite_values() -> TestResult {
     test_verify!(!diagnostic.labels().is_empty());
 
     let fixed = single_diagnostic("entry struct Loop { next: [Loop; 1], }").into_test_value()?;
-    test_verify_eq!(fixed.code(), DiagnosticCode::SCHEMA_SEMANTIC_ERROR);
+    test_verify_eq!(fixed.code(), DiagnosticCode::SchemaSemanticError);
     test_verify!(type_graph("entry struct Loop { next: [Loop; 0], }").is_ok());
 
     Ok(())
@@ -339,7 +341,7 @@ fn rejects_recursive_enums_without_terminal_variants() -> TestResult {
     let diagnostic = single_diagnostic(
         "enum First { next(Second) } enum Second { previous { value: First } } entry struct Root { value: First, }",
     ).into_test_value()?;
-    test_verify_eq!(diagnostic.code(), DiagnosticCode::SCHEMA_SEMANTIC_ERROR);
+    test_verify_eq!(diagnostic.code(), DiagnosticCode::SchemaSemanticError);
     test_verify!(diagnostic.labels().len() >= 2);
 
     test_verify!(type_graph(
@@ -354,7 +356,7 @@ fn rejects_recursive_enums_without_terminal_variants() -> TestResult {
 fn rejects_double_option_after_alias_expansion() -> TestResult {
     let source = "type MaybeInt = option<i32>; entry struct Root { value: option<MaybeInt>, }";
     let diagnostic = single_diagnostic(source).into_test_value()?;
-    test_verify_eq!(diagnostic.code(), DiagnosticCode::SCHEMA_SEMANTIC_ERROR);
+    test_verify_eq!(diagnostic.code(), DiagnosticCode::SchemaSemanticError);
     assert_primary_text(source, &diagnostic, "option<MaybeInt>").into_test_value()?;
 
     Ok(())
@@ -364,7 +366,7 @@ fn rejects_double_option_after_alias_expansion() -> TestResult {
 fn rejects_array_length_outside_u32() -> TestResult {
     let source = "entry struct Root { values: [i32; 4294967296], }";
     let diagnostic = single_diagnostic(source).into_test_value()?;
-    test_verify_eq!(diagnostic.code(), DiagnosticCode::SCHEMA_SEMANTIC_ERROR);
+    test_verify_eq!(diagnostic.code(), DiagnosticCode::SchemaSemanticError);
     assert_primary_text(source, &diagnostic, "4294967296").into_test_value()?;
 
     Ok(())
@@ -382,11 +384,11 @@ fn resolves_paths_from_current_module_toward_ancestors() -> TestResult {
 fn rejects_unknown_paths_and_module_as_final_segment() -> TestResult {
     let unknown_source = "entry struct Root { value: Missing, }";
     let unknown = single_diagnostic(unknown_source).into_test_value()?;
-    test_verify_eq!(unknown.code(), DiagnosticCode::SCHEMA_SEMANTIC_ERROR);
+    test_verify_eq!(unknown.code(), DiagnosticCode::SchemaSemanticError);
     assert_primary_text(unknown_source, &unknown, "Missing").into_test_value()?;
     let module_source = "mod nested { struct Value {} } entry struct Root { value: nested, }";
     let module = single_diagnostic(module_source).into_test_value()?;
-    test_verify_eq!(module.code(), DiagnosticCode::SCHEMA_SEMANTIC_ERROR);
+    test_verify_eq!(module.code(), DiagnosticCode::SchemaSemanticError);
     assert_primary_text(module_source, &module, "nested").into_test_value()?;
 
     Ok(())

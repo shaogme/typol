@@ -19,7 +19,9 @@ use typol_schema::{
     SourceObserver,
 };
 use typol_semantic::CompiledSchema;
-use typol_test_support::*;
+use typol_test_support::{
+    TestCheck, TestExpect, TestExtract, TestFailure, TestOpeo, TestResult, test_assert, test_eq,
+};
 
 static ENVIRONMENT_TEST_INVARIANT: DiagnosticContext = diagnostic_context!(
     "typol-config-tests",
@@ -211,8 +213,8 @@ fn verify_deep_errors(
     config_limits: ConfigLimits,
 ) -> TestResult<()> {
     for (leaf, code) in [
-        ("{n:999}", DiagnosticCode::CONFIG_VALUE_ERROR),
-        ("{n:0}", DiagnosticCode::CONFIG_VALIDATION_ERROR),
+        ("{n:999}", DiagnosticCode::ConfigValueError),
+        ("{n:0}", DiagnosticCode::ConfigValidationError),
     ] {
         let source = input.source(leaf, if leaf == "{n:999}" { "999" } else { "2" });
         let errors = TestOpeo::outcome(|out| {
@@ -229,7 +231,7 @@ fn verify_deep_errors(
         .test_error()?;
         let first_error = TestCheck::item(errors.diagnostics(), 0)?;
         test_eq!(first_error.code(), code)?;
-        if code == DiagnosticCode::CONFIG_VALUE_ERROR {
+        if code == DiagnosticCode::ConfigValueError {
             test_eq!(errors.diagnostics().len(), 2)?;
             let second_error = TestCheck::item(errors.diagnostics(), 1)?;
             test_eq!(second_error.code(), code)?;
@@ -267,7 +269,7 @@ fn verify_deep_errors(
     .test_error()?;
     test_eq!(
         errors.diagnostics().last().test_value()?.code(),
-        DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED
+        DiagnosticCode::ConfigValueDepthLimitExceeded
     )?;
 
     let truncated = format!("{{value:{}{{n:1", input.prefix);
@@ -285,7 +287,7 @@ fn verify_deep_errors(
     .test_error()?;
     test_eq!(
         errors.diagnostics().last().test_value()?.code(),
-        DiagnosticCode::CONFIG_SYNTAX_ERROR
+        DiagnosticCode::ConfigSyntaxError
     )?;
     test_assert!(errors.diagnostics().iter().all(|error| {
         error.message().unwrap_or("diagnostic rendering failed") != "required field is missing"
@@ -306,7 +308,7 @@ fn verify_deep_errors(
     .test_error()?;
     test_eq!(
         errors.diagnostics().last().test_value()?.code(),
-        DiagnosticCode::CONFIG_SYNTAX_ERROR
+        DiagnosticCode::ConfigSyntaxError
     )?;
     Ok(())
 }
@@ -451,9 +453,9 @@ fn explicit_container_depth_and_node_limits_accept_exact_boundaries() -> TestRes
             test_eq!(
                 errors.diagnostics().last().test_value()?.code(),
                 if reduced == "depth" {
-                    DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED
+                    DiagnosticCode::ConfigValueDepthLimitExceeded
                 } else {
-                    DiagnosticCode::CONFIG_VALUE_NODES_LIMIT_EXCEEDED
+                    DiagnosticCode::ConfigValueNodesLimitExceeded
                 }
             )?;
         }

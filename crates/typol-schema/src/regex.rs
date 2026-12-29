@@ -61,7 +61,7 @@ impl<'a> RegexConstraintCompiler<'a> {
         if !valid_target {
             diagnostics.push(
                 self.make_diagnostic(
-                    DiagnosticCode::SCHEMA_SEMANTIC_ERROR,
+                    DiagnosticCode::SchemaSemanticError,
                     t! {
                         name: "diagnostic.schema.regex_target_invalid",
                         locale: diagnostics.translator(),
@@ -109,7 +109,7 @@ impl<'a> RegexConstraintCompiler<'a> {
         let AnnotationData::Regex(pattern) = data else {
             diagnostics.push(
                 self.make_diagnostic(
-                    DiagnosticCode::SCHEMA_SEMANTIC_ERROR,
+                    DiagnosticCode::SchemaSemanticError,
                     t! {
                         name: "diagnostic.schema.regex_annotation_invalid",
                         locale: diagnostics.translator(),
@@ -268,7 +268,7 @@ fn compile_error_diagnostic(
     match error {
         RegexCompileError::Syntax(error) => {
             let mut diagnostic = make_diagnostic(
-                DiagnosticCode::REGEX_SYNTAX_ERROR,
+                DiagnosticCode::RegexSyntaxError,
                 t! {
                     name: "diagnostic.schema.regex_pattern_syntax_invalid",
                     locale: diagnostics.translator(),

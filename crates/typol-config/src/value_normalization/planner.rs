@@ -116,7 +116,7 @@ impl NormalizePlanner {
             out.reborrow(),
         )?;
         let mut error = DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+            code: DiagnosticCode::ConfigValueError,
             message: if input.hidden {
                 t! { name: "diagnostic.validation.value_hidden", locale: state.request.translator }
                     .into()

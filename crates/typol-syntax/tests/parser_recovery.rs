@@ -79,7 +79,7 @@ fn reserved_words_and_extra_separators_are_rejected_at_the_offending_token() -> 
     test_assert_eq!(diagnostics.len(), 1);
     test_assert_eq!(
         diagnostics.first().test_value()?.code(),
-        DiagnosticCode::SCHEMA_SYNTAX_ERROR
+        DiagnosticCode::SchemaSyntaxError
     );
     test_assert_eq!(
         diagnostics
@@ -99,7 +99,7 @@ fn reserved_words_and_extra_separators_are_rejected_at_the_offending_token() -> 
     let diagnostics = diagnostics.diagnostics();
     test_assert_eq!(
         diagnostics.first().test_value()?.code(),
-        DiagnosticCode::SCHEMA_SYNTAX_ERROR
+        DiagnosticCode::SchemaSyntaxError
     );
     test_assert_eq!(
         diagnostics
@@ -132,7 +132,7 @@ fn parser_recovers_multiple_errors_in_source_order_without_returning_an_ast() ->
     test_assert!(
         diagnostics
             .iter()
-            .all(|diagnostic| diagnostic.code() == DiagnosticCode::SCHEMA_SYNTAX_ERROR)
+            .all(|diagnostic| diagnostic.code() == DiagnosticCode::SchemaSyntaxError)
     );
     let starts = diagnostics
         .iter()
@@ -171,15 +171,15 @@ fn diagnostic_limit_reserves_the_last_slot_for_a_summary() -> TestResult {
     test_assert_eq!(diagnostics.len(), 3);
     test_assert_eq!(
         diagnostics.first().test_value()?.code(),
-        DiagnosticCode::SCHEMA_SYNTAX_ERROR
+        DiagnosticCode::SchemaSyntaxError
     );
     test_assert_eq!(
         diagnostics.get(1).test_value()?.code(),
-        DiagnosticCode::LEXICAL_ERROR
+        DiagnosticCode::LexicalError
     );
     test_assert_eq!(
         diagnostics.get(2).test_value()?.code(),
-        DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED
+        DiagnosticCode::DiagnosticLimitReached
     );
 
     Ok(())
@@ -201,7 +201,7 @@ fn source_and_nesting_limits_stop_schema_parsing_with_resource_diagnostics() -> 
     test_assert_eq!(diagnostics.len(), 1);
     test_assert_eq!(
         diagnostics.first().test_value()?.code(),
-        DiagnosticCode::SOURCE_BYTES_LIMIT_EXCEEDED
+        DiagnosticCode::SourceBytesLimitExceeded
     );
     let span = diagnostics
         .first()
@@ -225,7 +225,7 @@ fn source_and_nesting_limits_stop_schema_parsing_with_resource_diagnostics() -> 
     test_assert_eq!(diagnostics.len(), 1);
     test_assert_eq!(
         diagnostics.first().test_value()?.code(),
-        DiagnosticCode::SCHEMA_PARSE_DEPTH_LIMIT_EXCEEDED
+        DiagnosticCode::SchemaParseDepthLimitExceeded
     );
 
     Ok(())
@@ -258,7 +258,7 @@ fn fatal_causes_take_the_reserved_slot_and_zero_budget_accepts_valid_input() -> 
         test_assert_eq!(syntax_errors.diagnostics().len(), 1);
         test_assert_eq!(
             syntax_errors.diagnostics().first().test_value()?.code(),
-            DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED
+            DiagnosticCode::StringBytesLimitExceeded
         );
         let syntax_errors = errors
             .parse(SOURCE_ID, "? ? ?", &limits, &execution)
@@ -268,7 +268,7 @@ fn fatal_causes_take_the_reserved_slot_and_zero_budget_accepts_valid_input() -> 
         test_assert_eq!(
             diagnostics
                 .iter()
-                .filter(|diagnostic| diagnostic.code() == DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED)
+                .filter(|diagnostic| diagnostic.code() == DiagnosticCode::DiagnosticLimitReached)
                 .count(),
             usize::from(budget <= 2)
         );
@@ -290,7 +290,7 @@ fn fatal_causes_take_the_reserved_slot_and_zero_budget_accepts_valid_input() -> 
             .iter()
             .map(|diagnostic| diagnostic.code().get())
             .collect::<Vec<_>>(),
-        [3, DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED.get()]
+        [3, DiagnosticCode::StringBytesLimitExceeded.get()]
     );
 
     Ok(())
@@ -330,7 +330,7 @@ fn parser_recovers_from_multiple_failed_members_inside_each_container() -> TestR
     test_assert!(
         diagnostics
             .iter()
-            .all(|diagnostic| { diagnostic.code() == DiagnosticCode::SCHEMA_SYNTAX_ERROR })
+            .all(|diagnostic| { diagnostic.code() == DiagnosticCode::SchemaSyntaxError })
     );
 
     let module = "mod M { struct Broken { field: } type Good = u8; enum Empty {} struct Later { value: } } entry struct Root {}";
@@ -398,7 +398,7 @@ fn resource_failures_inside_members_are_not_recovered_as_syntax_errors() -> Test
     test_assert_eq!(diagnostics.len(), 1);
     test_assert_eq!(
         diagnostics.first().test_value()?.code(),
-        DiagnosticCode::SCHEMA_PARSE_DEPTH_LIMIT_EXCEEDED
+        DiagnosticCode::SchemaParseDepthLimitExceeded
     );
 
     Ok(())
@@ -451,7 +451,7 @@ fn completed_declarations_before_lexical_errors_keep_the_original_error() -> Tes
         test_assert_eq!(errors.diagnostics().len(), 1);
         test_assert_eq!(
             errors.diagnostics().first().test_value()?.code(),
-            DiagnosticCode::LEXICAL_ERROR
+            DiagnosticCode::LexicalError
         );
         test_assert_eq!(
             errors

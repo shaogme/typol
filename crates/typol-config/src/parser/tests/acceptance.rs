@@ -22,7 +22,10 @@ use typol_schema::{
     SchemaResolver, SchemaSource,
 };
 use typol_semantic::TypeKind;
-use typol_test_support::*;
+use typol_test_support::{
+    OwnedReadSource, TestCheck, TestExpect, TestExtract, TestFailure, TestResult, TestSlot,
+    ValueViewInput, test_assert, test_eq, test_ne,
+};
 
 struct RepositoryExample {
     schema: &'static str,

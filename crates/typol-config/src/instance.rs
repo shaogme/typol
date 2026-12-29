@@ -132,7 +132,7 @@ impl<'schema> LocationIndex<'schema> {
         if self.nodes.len() >= limit {
             return Err(out.fail(DiagnosticFactory::make_diagnostic(
                 DetailedDiagnosticRequest {
-                    code: DiagnosticCode::CONFIG_IR_INVARIANT_FAILURE,
+                    code: DiagnosticCode::ConfigIrInvariantFailure,
                     message:
                         t! { name: "diagnostic.config.located_node_limit", locale: self.translator }
                             .into(),
@@ -842,7 +842,7 @@ impl<'index, 'schema, 'value> InstanceWalk<'index, 'schema, 'value> {
                     && !matches!(frame.depth.checked_add(1), Some(depth) if depth <= self.limit)
                 {
                     return Err(out.fail(DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                        code: DiagnosticCode::VALIDATION_TRAVERSAL_LIMIT_EXCEEDED,
+                        code: DiagnosticCode::ValidationTraversalLimitExceeded,
                         message: t! { name: "diagnostic.config.assertion_traversal_limit", locale: self.locations.translator }.into(),
                         primary: node.span,
                         path: None,
@@ -876,7 +876,7 @@ impl<'index, 'schema, 'value> InstanceWalk<'index, 'schema, 'value> {
                 ));
                 let Some(depth) = frame.depth.checked_add(1 + extra) else {
                     return Err(out.fail(DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                        code: DiagnosticCode::CONFIG_VALIDATION_INVARIANT_FAILURE,
+                        code: DiagnosticCode::ConfigValidationInvariantFailure,
                         message: t! { name: "diagnostic.config.assertion_traversal_limit", locale: self.locations.translator }.into(),
                         primary: child.span,
                         path: None,
@@ -887,7 +887,7 @@ impl<'index, 'schema, 'value> InstanceWalk<'index, 'schema, 'value> {
                 };
                 if depth > self.limit {
                     return Err(out.fail(DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                        code: DiagnosticCode::VALIDATION_TRAVERSAL_LIMIT_EXCEEDED,
+                        code: DiagnosticCode::ValidationTraversalLimitExceeded,
                         message: t! { name: "diagnostic.config.assertion_traversal_limit", locale: self.locations.translator }.into(),
                         primary: child.span,
                         path: None,

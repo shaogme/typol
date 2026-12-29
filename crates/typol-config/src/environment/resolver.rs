@@ -174,7 +174,7 @@ impl EnvironmentResolver {
         } else {
             Err(out.fail(EnvironmentDiagnostics::environment(
                 EnvironmentDiagnosticRequest {
-                    code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                    code: DiagnosticCode::ConfigValueError,
                     message: DiagnosticMessage::from(
                         t! { name: "diagnostic.environment.name_invalid", locale: translator },
                     ),
@@ -271,7 +271,7 @@ impl EnvironmentResolver {
             CachedEnvironment::HostFailure => {
                 return Err(out.fail(Self::environment_error(
                     EnvironmentDiagnosticRequest {
-                        code: DiagnosticCode::CONFIG_ENVIRONMENT_ERROR,
+                        code: DiagnosticCode::ConfigEnvironmentError,
                         message: DiagnosticMessage::from(
                             t! { name: "diagnostic.environment.read_failed", locale: translator },
                         ),
@@ -301,7 +301,7 @@ impl EnvironmentResolver {
                 EnvironmentTextError::Utf8 => {
                     return Err(out.fail(Self::environment_error(
                         EnvironmentDiagnosticRequest {
-                            code: DiagnosticCode::CONFIG_ENVIRONMENT_ERROR,
+                            code: DiagnosticCode::ConfigEnvironmentError,
                             message: DiagnosticMessage::from(
                                 t! { name: "diagnostic.environment.value_invalid_utf8", locale: translator },
                             ),
@@ -420,7 +420,7 @@ impl EnvironmentResolver {
     ) -> Diagnostic {
         Self::environment_error(
             EnvironmentDiagnosticRequest {
-                code: DiagnosticCode::ENVIRONMENT_INVARIANT_FAILURE,
+                code: DiagnosticCode::EnvironmentInvariantFailure,
                 message: DiagnosticMessage::from(
                     t! { name: "diagnostic.environment.target_type_invalid", locale: translator },
                 ),

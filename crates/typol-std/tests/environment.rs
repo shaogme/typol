@@ -405,9 +405,9 @@ fn process_environment_child() -> Result<(), Box<dyn Error>> {
                 .ok_or_else(|| io::Error::other("diagnostic is missing"))?
                 .code(),
             if name == "INVALID" {
-                DiagnosticCode::CONFIG_ENVIRONMENT_ERROR
+                DiagnosticCode::ConfigEnvironmentError
             } else {
-                DiagnosticCode::CONFIG_VALUE_ERROR
+                DiagnosticCode::ConfigValueError
             }
         );
         let value = if name != "INVALID" {

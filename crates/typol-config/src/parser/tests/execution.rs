@@ -20,7 +20,10 @@ use typol_semantic::{
     SchemaAccessError, SchemaBindings as Bindings, SchemaComparison, SchemaEvaluator as Evaluator,
     SchemaValue as EvalValue, TypeKind, ValueComparison,
 };
-use typol_test_support::*;
+use typol_test_support::{
+    TestExpect, TestExtract, TestFailure, TestOpeoOutcome, TestResult, TestSlot, ValueFactory,
+    test_assert, test_eq,
+};
 
 static EXECUTION_TEST_INVARIANT: DiagnosticContext = diagnostic_context!(
     "typol-config-tests",
@@ -688,15 +691,15 @@ fn unknown_bindings_and_depth_have_distinct_codes() -> TestResult<()> {
             error: InternalError::SemanticEvaluationInvariantFailure(EXECUTION_TEST_INVARIANT),
             source_span: None,
         }),
-        DiagnosticCode::SEMANTIC_EVALUATION_INVARIANT_FAILURE
+        DiagnosticCode::SemanticEvaluationInvariantFailure
     )?;
     test_eq!(
         ExecutionDiagnostic::code(EvalError::ResourceLimit(ResourceLimit::ValidationTraversal)),
-        DiagnosticCode::VALIDATION_TRAVERSAL_LIMIT_EXCEEDED
+        DiagnosticCode::ValidationTraversalLimitExceeded
     )?;
     test_eq!(
         ExecutionDiagnostic::code(EvalError::Arithmetic),
-        DiagnosticCode::CONFIG_VALIDATION_ERROR
+        DiagnosticCode::ConfigValidationError
     )?;
 
     Ok(())

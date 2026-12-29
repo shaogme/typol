@@ -601,7 +601,7 @@ fn roundtrip<T: Target>(binding: &TypedSchema<'_, T>, input: &str, calls: usize)
     });
     assert_eq!(
         errors.diagnostics().last().unwrap().code(),
-        DiagnosticCode::CONFIG_FORMAT_OUTPUT_BYTES_LIMIT_EXCEEDED
+        DiagnosticCode::ConfigFormatOutputBytesLimitExceeded
     );
     #[cfg(feature = "serde")]
     {

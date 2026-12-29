@@ -23,7 +23,9 @@ use typol_core::{
 use typol_i18n::{Language, Translator};
 use typol_policy::{ExcerptLimits, RegexOptions};
 use typol_semantic::{ConstraintKind, TypeKind};
-use typol_test_support::*;
+use typol_test_support::{
+    TestCheck, TestExtract, TestFailure, TestResult, TestSlot, test_assert, test_eq,
+};
 
 const ENGLISH_TRANSLATOR: Translator = Translator::new(Language::English);
 
@@ -395,7 +397,7 @@ fn environment_cache_capacity_failure_precedes_provider_reads() -> TestResult<()
             )
         })
         .test_error()?;
-    test_eq!(error.code(), DiagnosticCode::WORKSPACE_BYTES_LIMIT_EXCEEDED)?;
+    test_eq!(error.code(), DiagnosticCode::WorkspaceBytesLimitExceeded)?;
     test_eq!(provider.calls(), 0)?;
     test_eq!(budget.workspace_bytes(), before_read)?;
 
@@ -508,7 +510,7 @@ fn position_snapshots_cover_config_labels_eof_and_reject_invalid_spans() -> Test
                 .test_value()?,
         }));
         let mut diagnostic = DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-            code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            code: DiagnosticCode::ConfigValidationError,
             message: "validation failed".into(),
             primary: Some(primary),
             path: None,
@@ -645,7 +647,7 @@ fn missing_config_snapshots_remain_queryable_without_fabricated_positions() -> T
         let mut buffer = DiagnosticBuffer::new(&schema, 4, ENGLISH_TRANSLATOR);
         test_assert!(buffer.push(DiagnosticFactory::make_diagnostic(
             DetailedDiagnosticRequest {
-                code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+                code: DiagnosticCode::ConfigValidationError,
                 message: "validation failed".into(),
                 primary: Some(span),
                 path: None,
@@ -658,7 +660,7 @@ fn missing_config_snapshots_remain_queryable_without_fabricated_positions() -> T
         test_eq!(errors.diagnostics().len(), 1)?;
         test_eq!(
             TestCheck::item(errors.diagnostics(), 0)?.code(),
-            DiagnosticCode::CONFIG_VALIDATION_ERROR
+            DiagnosticCode::ConfigValidationError
         )?;
         test_assert!(errors.span_location(span.source_span()).is_none())?;
     }
@@ -682,7 +684,7 @@ fn reporter_hides_secret_paths_before_storage_and_rejects_unknown_dynamic_keys()
         let mut buffer = DiagnosticBuffer::new(&schema, 4, ENGLISH_TRANSLATOR);
         let keep_going = buffer.push(DiagnosticFactory::make_diagnostic(
             DetailedDiagnosticRequest {
-                code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+                code: DiagnosticCode::ConfigValidationError,
                 message: "PRIVATE-MESSAGE".into(),
                 primary: None,
                 path: Some(path),
@@ -702,7 +704,7 @@ fn reporter_hides_secret_paths_before_storage_and_rejects_unknown_dynamic_keys()
             test_assert!(buffer.stopped())?;
             test_eq!(
                 diagnostic.code(),
-                DiagnosticCode::SECRET_POLICY_INVARIANT_FAILURE
+                DiagnosticCode::SecretPolicyInvariantFailure
             )?;
             test_assert!(diagnostic.path().is_none())?;
         }
@@ -732,7 +734,7 @@ fn finish_does_not_repeat_secret_path_redaction() -> TestResult<()> {
         let mut buffer = DiagnosticBuffer::new(&schema, 4, ENGLISH_TRANSLATOR);
         test_assert!(buffer.push(DiagnosticFactory::make_diagnostic(
             DetailedDiagnosticRequest {
-                code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+                code: DiagnosticCode::ConfigValidationError,
                 message: "PRIVATE-MESSAGE".into(),
                 primary: None,
                 path: Some(path),
@@ -753,7 +755,7 @@ fn finish_does_not_repeat_secret_path_redaction() -> TestResult<()> {
 
     let (_, steps_after_push) = build_errors(1_000_000)?;
     let (code, _) = build_errors(steps_after_push + 1)?;
-    test_eq!(code, DiagnosticCode::CONFIG_VALIDATION_ERROR)?;
+    test_eq!(code, DiagnosticCode::ConfigValidationError)?;
 
     Ok(())
 }

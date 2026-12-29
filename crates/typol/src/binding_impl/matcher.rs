@@ -12,7 +12,7 @@ use crate::{
     },
     descriptor::{DescribeContext, DescriptorNode, DescriptorProvider, TypeShape, VariantShape},
     diagnostics::{CodecErrors, CodecStage, Failure},
-    options::MAX_CONVERSION_DEPTH,
+    options::ConversionLimits,
 };
 use core::any::TypeId;
 use fields::{DuplicateCheck, FieldMatch, FieldMatcher};
@@ -179,12 +179,12 @@ impl<'schema> Matcher<'schema> {
         context: &mut DescribeContext<'_>,
         mut out: Out<'slot, '_, CodecErrors>,
     ) -> OResult<'slot, ()> {
-        if pending.depth > MAX_CONVERSION_DEPTH {
+        if pending.depth > ConversionLimits::maximum_supported_depth() {
             return Err(out.fail(CodecErrors::emergency(
                 CodecStage::Binding,
                 Failure::ConversionDepth {
                     requested_depth: pending.depth,
-                    maximum_depth: MAX_CONVERSION_DEPTH,
+                    maximum_depth: ConversionLimits::maximum_supported_depth(),
                 },
                 context.session().translator(),
             )));

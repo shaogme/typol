@@ -272,7 +272,7 @@ fn schema_allocation_failures_are_nonempty_and_release_all_storage() -> TestResu
                 let state = scope.finish();
                 test_assert_eq!(
                     code,
-                    Some(DiagnosticCode::ALLOCATION_FAILED),
+                    Some(DiagnosticCode::AllocationFailed),
                     "allocation {fail_at} failed; persistent={persistent}"
                 );
                 test_assert_eq!(state.live_bytes, 0, "allocation {fail_at} must not leak");
@@ -309,7 +309,7 @@ fn initialization_failure_needs_exactly_one_allocation_attempt() -> TestResult {
         });
         drop(result);
         let state = scope.finish();
-        test_assert_eq!(code, Some(DiagnosticCode::ALLOCATION_FAILED));
+        test_assert_eq!(code, Some(DiagnosticCode::AllocationFailed));
         test_assert_eq!(state.attempts, 1);
         test_assert_eq!(state.live_bytes, 0);
     }

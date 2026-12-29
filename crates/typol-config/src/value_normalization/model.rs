@@ -254,7 +254,7 @@ impl NormalizeOps {
             ),
             ValueErrorKind::EnvironmentReferenceRequired => {
                 DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                    code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                    code: DiagnosticCode::ConfigValueError,
                     message: t! { name: "diagnostic.config.environment_reference_metadata_required", locale: translator }.into(),
                     primary: None,
                     path: None,
@@ -265,7 +265,7 @@ impl NormalizeOps {
             }
             ValueErrorKind::DuplicateFieldName => {
                 DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                    code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                    code: DiagnosticCode::ConfigValueError,
                     message: t! { name: "diagnostic.config.duplicate_object_field", locale: translator }.into(),
                     primary: None,
                     path: None,
@@ -276,7 +276,7 @@ impl NormalizeOps {
             }
             ValueErrorKind::DuplicateMapKey => {
                 DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-                    code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                    code: DiagnosticCode::ConfigValueError,
                     message: t! { name: "diagnostic.config.duplicate_map_key", locale: translator }.into(),
                     primary: None,
                     path: None,

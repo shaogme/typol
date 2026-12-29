@@ -27,7 +27,7 @@ impl StateId {
     }
 }
 
-pub(crate) const UNPATCHED: StateId = StateId(usize::MAX);
+const UNPATCHED: StateId = StateId(usize::MAX);
 
 pub(crate) enum Instruction {
     Consume { class: CharClass, next: StateId },

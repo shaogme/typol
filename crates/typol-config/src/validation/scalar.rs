@@ -127,7 +127,7 @@ fn failure<'slot>(
         message
     };
     let mut diagnostic = DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-        code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+        code: DiagnosticCode::ConfigValidationError,
         message,
         primary: metadata.span,
         path: Some(ScalarValidator::copy_path(metadata, out.reborrow())?),
@@ -135,7 +135,7 @@ fn failure<'slot>(
         context: None,
         translator,
     });
-    if diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED {
+    if diagnostic.code() == DiagnosticCode::AllocationFailed {
         return Err(out.fail(diagnostic));
     }
     DiagnosticFactory::add_label_message(
@@ -158,7 +158,7 @@ fn regex_failure<'slot>(
     mut out: Out<'slot, '_, Diagnostic>,
 ) -> OResult<'slot, Diagnostic> {
     let code = error.diagnostic_code();
-    if code == DiagnosticCode::ALLOCATION_FAILED {
+    if code == DiagnosticCode::AllocationFailed {
         let mut diagnostic = allocation(metadata);
         diagnostic.set_context(Some(error.context().unwrap_or(SCALAR_REGEX_ALLOCATION)));
         return Ok(diagnostic);
@@ -213,7 +213,7 @@ fn regex_failure<'slot>(
             DiagnosticStage::ConstraintValidation,
         ));
     }
-    if diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED || diagnostic.is_emergency() {
+    if diagnostic.code() == DiagnosticCode::AllocationFailed || diagnostic.is_emergency() {
         return Ok(diagnostic);
     }
     if internal.is_some() {
@@ -235,7 +235,7 @@ fn regex_failure<'slot>(
             )?;
         }
     }
-    if diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED {
+    if diagnostic.code() == DiagnosticCode::AllocationFailed {
         return Ok(diagnostic);
     }
     add_regex_label(

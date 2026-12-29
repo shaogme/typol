@@ -29,7 +29,6 @@ pub use diagnostic::{
     DiagnosticFailure, DiagnosticFieldStatus, DiagnosticKind, DiagnosticLabel,
     DiagnosticLabelInput, DiagnosticMessage, DiagnosticObjectIdentifier, DiagnosticParameter,
     DiagnosticParameterValue, DiagnosticParameters, DiagnosticStage, InternalError,
-    MAX_DIAGNOSTIC_PARAMETER_NAME_BYTES, MAX_DIAGNOSTIC_PARAMETERS, MAX_RELATED_LOCATIONS,
     RelatedLocation, RelatedLocationRole,
 };
 pub use excerpt_capture::{SecretRange, SourceCapture};

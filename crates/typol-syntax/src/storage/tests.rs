@@ -101,14 +101,14 @@ fn construction_rejects_foreign_and_out_of_bounds_spans_without_mutation() -> Te
                 .access(|out| storage.name_try_new("bad", invalid, out))
                 .test_error()?
                 .code(),
-            DiagnosticCode::SYNTAX_STORAGE_INVARIANT_FAILURE
+            DiagnosticCode::SyntaxStorageInvariantFailure
         );
         test_assert_eq!(
             diagnostic_errors
                 .access(|out| storage.expr_set_span(expression, invalid, out))
                 .test_error()?
                 .code(),
-            DiagnosticCode::SYNTAX_STORAGE_INVARIANT_FAILURE
+            DiagnosticCode::SyntaxStorageInvariantFailure
         );
         test_assert_eq!(
             access_errors
@@ -130,7 +130,7 @@ fn construction_rejects_foreign_and_out_of_bounds_spans_without_mutation() -> Te
             .access(|out| TypeBuilder::type_path_new(&mut storage, empty_segments, valid, out))
             .test_error()?
             .code(),
-        DiagnosticCode::SYNTAX_STORAGE_INVARIANT_FAILURE
+        DiagnosticCode::SyntaxStorageInvariantFailure
     );
     test_assert!(storage.type_path.is_empty());
     test_assert!(storage.name_edges.is_empty());
@@ -179,7 +179,7 @@ fn rejected_node_growth_does_not_mutate_tables_text_or_counter() -> TestResult {
             .access(|out| storage.name_try_new("new", span, out))
             .test_error()?
             .code(),
-        DiagnosticCode::SCHEMA_AST_NODES_LIMIT_EXCEEDED
+        DiagnosticCode::SchemaAstNodesLimitExceeded
     );
     test_assert_eq!(storage.node_count(), 1);
     test_assert_eq!(
@@ -220,7 +220,7 @@ fn rejected_node_growth_does_not_mutate_tables_text_or_counter() -> TestResult {
             })
             .test_error()?
             .code(),
-        DiagnosticCode::SYNTAX_STORAGE_CAPACITY_EXCEEDED
+        DiagnosticCode::SyntaxStorageCapacityExceeded
     );
     test_assert_eq!(storage.type_expr.len(), 1);
     test_assert_eq!(storage.node_count(), 1);
@@ -285,10 +285,7 @@ fn invalid_node_ids_fail_reads_and_writes_without_mutating_live_nodes() -> TestR
     let error = diagnostic_errors
         .access(|out| storage.expr_set_span(invalid_expression, replacement, out))
         .test_error()?;
-    test_assert_eq!(
-        error.code(),
-        DiagnosticCode::SYNTAX_STORAGE_INVARIANT_FAILURE
-    );
+    test_assert_eq!(error.code(), DiagnosticCode::SyntaxStorageInvariantFailure);
     let context = error.context().test_value()?;
     test_assert_eq!(context.subsystem(), "typol-syntax");
     test_assert_eq!(context.stage(), "ast-storage");

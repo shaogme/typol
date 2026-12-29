@@ -25,8 +25,10 @@ use typol_schema::{
     SchemaCompileOptions, SchemaCompiler, SchemaResolver, SchemaSource, SourceObserver,
 };
 use typol_semantic::CompiledSchema;
-use typol_test_support::TestOpeoOutcome;
-use typol_test_support::*;
+use typol_test_support::{
+    FieldValue, MapEntry, TestCheck, TestExtract, TestFailure, TestOpeo, TestOpeoOutcome,
+    TestResult, TestSlot, ValueFactory, test_assert, test_eq,
+};
 
 #[derive(Clone, Copy)]
 struct TestLimits {
@@ -206,7 +208,7 @@ fn conversion_diagnostic(budget: &ExecutionBudget, fields: &[&str]) -> TestResul
                 path.push_field(field, out.reborrow())?;
             }
             let mut diagnostic = Diagnostic::try_new(
-                DiagnosticCode::RUST_CONVERSION_ERROR,
+                DiagnosticCode::RustConversionError,
                 "conversion failure",
                 Some(budget),
                 out.reborrow(),
@@ -427,7 +429,7 @@ fn allocation_failures_are_fatal_and_release_all_temporary_values() -> TestResul
                 TestOpeoOutcome::Error(errors) => errors
                     .diagnostics()
                     .last()
-                    .is_some_and(|error| error.code() == DiagnosticCode::ALLOCATION_FAILED),
+                    .is_some_and(|error| error.code() == DiagnosticCode::AllocationFailed),
             };
             drop(result);
             let state = scope.finish();
@@ -486,7 +488,7 @@ fn session_cache_labels_snapshots_and_name_failures_release_every_allocation() -
         }
         test_eq!(state.live_bytes, 0)?;
         if fail_at.is_some() {
-            test_eq!(last_code, DiagnosticCode::ALLOCATION_FAILED)?;
+            test_eq!(last_code, DiagnosticCode::AllocationFailed)?;
         }
     }
 
@@ -522,7 +524,7 @@ fn initialization_failure_returns_inline_errors_without_another_allocation() -> 
         test_eq!(errors.diagnostics().len(), 1)?;
         test_eq!(
             TestCheck::item(errors.diagnostics(), 0)?.code(),
-            DiagnosticCode::ALLOCATION_FAILED
+            DiagnosticCode::AllocationFailed
         )?;
         test_assert!(errors.config_source_name().is_none())?;
         drop(errors);
@@ -558,7 +560,7 @@ fn real_environment_conversion_and_fallback_allocations_fail_atomically() -> Tes
             if fail_at.is_none() {
                 baseline_attempts = Some(state.attempts);
             } else {
-                test_eq!(code, Some(DiagnosticCode::ALLOCATION_FAILED))?;
+                test_eq!(code, Some(DiagnosticCode::AllocationFailed))?;
             }
             test_eq!(state.live_bytes, 0)?;
         }
@@ -612,7 +614,7 @@ fn real_local_constraints_and_regex_failures_release_every_allocation() -> TestR
             if fail_at.is_none() {
                 baseline_attempts = Some(state.attempts);
             } else {
-                test_eq!(code, Some(DiagnosticCode::ALLOCATION_FAILED))?;
+                test_eq!(code, Some(DiagnosticCode::AllocationFailed))?;
             }
             test_eq!(state.live_bytes, 0)?;
         }
@@ -633,7 +635,7 @@ fn expression_work_stack_allocation_failure_is_structured() -> TestResult<()> {
     let errors = result.test_error()?;
     test_eq!(
         errors.diagnostics().last().test_value()?.code(),
-        DiagnosticCode::ALLOCATION_FAILED
+        DiagnosticCode::AllocationFailed
     )?;
     test_eq!(state.attempts, 1)?;
     test_eq!(state.live_bytes, 0)?;
@@ -672,7 +674,7 @@ fn collection_and_full_tree_assertion_allocations_fail_atomically() -> TestResul
                 .map(|error| error.code());
             drop(result);
             let state = scope.finish();
-            test_eq!(code, Some(DiagnosticCode::ALLOCATION_FAILED))?;
+            test_eq!(code, Some(DiagnosticCode::AllocationFailed))?;
             test_eq!(state.live_bytes, 0)?;
         }
     }
@@ -719,7 +721,7 @@ fn secret_paths_labels_cache_defaults_and_error_storage_fail_atomically() -> Tes
             let errors = result.test_error()?;
             test_eq!(
                 errors.diagnostics().last().test_value()?.code(),
-                DiagnosticCode::ALLOCATION_FAILED
+                DiagnosticCode::AllocationFailed
             )?;
             test_assert!(
                 errors
@@ -763,7 +765,7 @@ fn conversion_redaction_allocation_failure_discards_the_original_path() -> TestR
         let path_is_clear = safe.is_some_and(|error| error.path().is_none());
         drop(diagnostic);
         let state = scope.finish();
-        test_eq!(code, Some(DiagnosticCode::ALLOCATION_FAILED))?;
+        test_eq!(code, Some(DiagnosticCode::AllocationFailed))?;
         test_assert!(path_is_clear)?;
         test_eq!(state.live_bytes, 0)?;
     }
@@ -789,7 +791,7 @@ fn persistent_allocation_failure_returns_safe_nonempty_owned_errors() -> TestRes
         let errors = parse(&schema, source, &limits).test_error()?;
         test_eq!(errors.diagnostics().len(), 1)?;
         let diagnostic = TestCheck::item(errors.diagnostics(), 0)?;
-        test_eq!(diagnostic.code(), DiagnosticCode::ALLOCATION_FAILED)?;
+        test_eq!(diagnostic.code(), DiagnosticCode::AllocationFailed)?;
         test_assert!(diagnostic.path().is_none())?;
         test_assert!(errors.config_source_name().is_none())?;
         if let Some(span) = diagnostic.primary() {
@@ -848,7 +850,7 @@ fn public_entry_allocations_fail_atomically_including_source_name() -> TestResul
             if fail_at.is_none() {
                 attempts = Some(state.attempts);
             } else {
-                test_eq!(code, Some(DiagnosticCode::ALLOCATION_FAILED))?;
+                test_eq!(code, Some(DiagnosticCode::AllocationFailed))?;
             }
             test_eq!(state.live_bytes, 0)?;
         }
@@ -934,7 +936,7 @@ fn nested_parser_frames_fail_atomically_on_single_and_persistent_oom() -> TestRe
                 .map(|error| error.code());
             drop(result);
             let state = scope.finish();
-            test_eq!(code, Some(DiagnosticCode::ALLOCATION_FAILED))?;
+            test_eq!(code, Some(DiagnosticCode::AllocationFailed))?;
             test_eq!(state.live_bytes, 0)?;
         }
     }
@@ -952,7 +954,7 @@ fn diagnostic_growth_oom_and_inline_terminal_need_no_further_allocation() -> Tes
     test_assert!(!errors.diagnostics().is_empty())?;
     test_eq!(
         errors.diagnostics().last().test_value()?.code(),
-        DiagnosticCode::ALLOCATION_FAILED
+        DiagnosticCode::AllocationFailed
     )?;
     drop(errors);
     let state = scope.finish();
@@ -1017,7 +1019,7 @@ fn known_resource_failures_precede_allocator_and_provider_side_effects() -> Test
                     .with_max_display_name_bytes(0),
                 ExecutionLimits::new(1_000, 1_048_576),
             ),
-            DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED,
+            DiagnosticCode::StringBytesLimitExceeded,
         ),
         (
             ConfigParseOptions::new(
@@ -1030,7 +1032,7 @@ fn known_resource_failures_precede_allocator_and_provider_side_effects() -> Test
                     .with_max_display_name_bytes(100),
                 ExecutionLimits::new(1_000, 0),
             ),
-            DiagnosticCode::WORKSPACE_BYTES_LIMIT_EXCEEDED,
+            DiagnosticCode::WorkspaceBytesLimitExceeded,
         ),
     ];
     for (options, expected) in cases {
@@ -1089,7 +1091,7 @@ fn dynamic_full_tree_normalization_validation_and_snapshots_fail_atomically() ->
                 scope.focus(Some(fail_at), persistent);
                 let errors = slots.validate(&schema, input, options).test_error()?;
                 let code = errors.diagnostics().last().test_value()?.code();
-                if code != DiagnosticCode::ALLOCATION_FAILED {
+                if code != DiagnosticCode::AllocationFailed {
                     test_assert!(baseline_diagnostic_code.is_some())?;
                     test_eq!(Some(errors.diagnostics().len()), baseline_diagnostic_count)?;
                     test_assert!(
@@ -1158,7 +1160,7 @@ fn snapshot_oom_preserves_original_diagnostic_and_releases_optional_storage() ->
     let mut diagnostic = budget_errors
         .access(|out| {
             Diagnostic::try_new(
-                DiagnosticCode::CONFIG_VALIDATION_ERROR,
+                DiagnosticCode::ConfigValidationError,
                 "existing diagnostic",
                 None,
                 out,
@@ -1215,7 +1217,7 @@ fn snapshot_oom_preserves_original_diagnostic_and_releases_optional_storage() ->
             let state = scope.finish();
             test_assert!(safe)?;
             test_eq!(state.live_bytes, 0)?;
-            test_eq!(diagnostic.code(), DiagnosticCode::CONFIG_VALIDATION_ERROR)?;
+            test_eq!(diagnostic.code(), DiagnosticCode::ConfigValidationError)?;
             test_eq!(diagnostic.message().test_value()?, "existing diagnostic")?;
         }
     }

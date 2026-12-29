@@ -245,14 +245,14 @@ impl SchemaCompileErrors {
                     return LocationStatus::Complete;
                 }
                 let reason = match diagnostic.code() {
-                    DiagnosticCode::ALLOCATION_FAILED => LocationFailure::AllocationFailure,
+                    DiagnosticCode::AllocationFailed => LocationFailure::AllocationFailure,
                     code if code.is_resource_limit() => LocationFailure::ResourceLimit(
                         ResourceLimit::from_diagnostic_code(code)
                             .unwrap_or(ResourceLimit::WorkspaceBytes),
                     ),
                     code if code.is_capacity_exceeded() => LocationFailure::CapacityExceeded,
-                    DiagnosticCode::SCHEMA_CONTEXT_MISMATCH
-                    | DiagnosticCode::SCHEMA_SESSION_FINISHED => LocationFailure::SourceUnavailable,
+                    DiagnosticCode::SchemaContextMismatch
+                    | DiagnosticCode::SchemaSessionFinished => LocationFailure::SourceUnavailable,
                     code if code.is_internal_error() => {
                         location_failure_from_context(diagnostic.context())
                     }
@@ -450,7 +450,7 @@ fn compare_spans(left: SourceSpan, right: SourceSpan) -> Ordering {
 }
 
 fn schema_internal_cause_from_diagnostic(diagnostic: &Diagnostic) -> Option<SchemaInternalCause> {
-    if diagnostic.code() != DiagnosticCode::SCHEMA_AST_ACCESS_INVARIANT_FAILURE {
+    if diagnostic.code() != DiagnosticCode::SchemaAstAccessInvariantFailure {
         return None;
     }
     let context = diagnostic.context()?;
@@ -501,7 +501,7 @@ mod tests {
     fn errors_for_ast_access(error: AstAccessError) -> SchemaCompileErrors {
         let translator = Translator::new(Language::English);
         let mut diagnostic = EmergencyDiagnostics::translated(
-            DiagnosticCode::SCHEMA_AST_ACCESS_INVARIANT_FAILURE,
+            DiagnosticCode::SchemaAstAccessInvariantFailure,
             t! {
                 name: "diagnostic.emergency.schema_ast_access_invariant_failure",
                 locale: translator,

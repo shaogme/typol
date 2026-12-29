@@ -12,7 +12,9 @@ use typol_schema::{
     SourceObserver, SourceObserverError,
     opeo::{OResult, Out},
 };
-use typol_test_support::*;
+use typol_test_support::{
+    OwnedReadSource, TestExtract, TestFailure, TestResult, test_verify, test_verify_eq,
+};
 
 use typol_syntax::{SchemaParseOptions, SchemaParser, StreamLimits};
 
@@ -84,21 +86,21 @@ fn observer_failure_is_terminal_before_current_parse_and_later_imports() -> Test
             ),
             (
                 SourceObserverError::AllocationFailed,
-                DiagnosticCode::ALLOCATION_FAILED,
+                DiagnosticCode::AllocationFailed,
             ),
             (
                 SourceObserverError::CapacityExceeded(CapacityExceeded::SchemaStorage),
-                DiagnosticCode::SCHEMA_STORAGE_CAPACITY_EXCEEDED,
+                DiagnosticCode::SchemaStorageCapacityExceeded,
             ),
             (
                 SourceObserverError::HostFailure,
-                DiagnosticCode::SCHEMA_RESOLVER_ERROR,
+                DiagnosticCode::SchemaResolverError,
             ),
             (
                 SourceObserverError::Internal(InternalError::SchemaResolverInvariantFailure(
                     SOURCE_OBSERVER_INVARIANT,
                 )),
-                DiagnosticCode::SCHEMA_RESOLVER_INVARIANT_FAILURE,
+                DiagnosticCode::SchemaResolverInvariantFailure,
             ),
         ] {
             for stop_at in [0, 1] {
@@ -247,11 +249,11 @@ fn observer_failure_preserves_diagnostics_without_unparsed_source_locations() ->
     test_verify_eq!(errors.diagnostics().len(), 2);
     test_verify_eq!(
         errors.diagnostics().first().test_value()?.code(),
-        DiagnosticCode::SCHEMA_SYNTAX_ERROR
+        DiagnosticCode::SchemaSyntaxError
     );
     test_verify_eq!(
         errors.diagnostics().get(1).test_value()?.code(),
-        DiagnosticCode::SCHEMA_RESOLVER_ERROR
+        DiagnosticCode::SchemaResolverError
     );
     test_verify_eq!(
         errors.location_status(),
@@ -311,7 +313,7 @@ fn resolver_internal_failure_keeps_callback_and_import_context() -> TestResult {
 
     test_verify_eq!(
         diagnostic.code(),
-        DiagnosticCode::SCHEMA_RESOLVER_INVARIANT_FAILURE
+        DiagnosticCode::SchemaResolverInvariantFailure
     );
     test_verify_eq!(span.source_id(), SourceId::new(0));
     test_verify_eq!(context.subsystem(), "typol-schema");

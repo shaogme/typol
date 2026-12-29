@@ -1,5 +1,3 @@
-use typol_test_support::TestOpeoOutcome;
-
 use std::string::String;
 use typol_config::{
     ConfigLimits, ConfigParseOptions, ConfigParseRequest, ConfigParser, Environment,
@@ -11,7 +9,9 @@ use typol_policy::{ExcerptLimits, RegexOptions};
 use typol_schema::{
     SchemaCompileOptions, SchemaCompiler, SchemaResolver, SchemaSource, SourceObserver,
 };
-use typol_test_support::*;
+use typol_test_support::{
+    TestCheck, TestExtract, TestOpeo, TestOpeoOutcome, TestResult, test_assert,
+};
 
 struct Provider {
     calls: usize,

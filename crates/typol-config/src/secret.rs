@@ -632,7 +632,7 @@ impl SecretPolicy {
     ) -> OResult<'slot, ()> {
         if matches!(
             diagnostic.code(),
-            DiagnosticCode::ALLOCATION_FAILED | DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED
+            DiagnosticCode::AllocationFailed | DiagnosticCode::DiagnosticLimitReached
         ) {
             DiagnosticFactory::clear_path(diagnostic);
             return Ok(());
@@ -708,7 +708,7 @@ impl SecretPolicy {
             Ok(path) => path,
             Err(caught) => {
                 let mut error = BudgetDiagnostic::from_error(caught.take(), translator);
-                if error.code() == DiagnosticCode::ALLOCATION_FAILED {
+                if error.code() == DiagnosticCode::AllocationFailed {
                     error.set_context(Some(SECRET_REDACTION_ALLOCATION));
                     error.set_located_primary(span);
                 }
@@ -728,7 +728,7 @@ impl SecretPolicy {
         });
         safe.set_context(context);
         safe.set_kind(original_kind);
-        if safe.code() == DiagnosticCode::ALLOCATION_FAILED {
+        if safe.code() == DiagnosticCode::AllocationFailed {
             return Err(out.fail(allocation()));
         }
         for label in diagnostic.labels() {

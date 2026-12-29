@@ -376,9 +376,9 @@ fn invalid_reader_counts_and_utf8_emit_one_fatal_event_then_halt() -> TestResult
             test_assert_eq!(
                 error.code(),
                 if invalid_count {
-                    DiagnosticCode::SOURCE_INPUT_INVARIANT_FAILURE
+                    DiagnosticCode::SourceInputInvariantFailure
                 } else {
-                    DiagnosticCode::LEXICAL_ERROR
+                    DiagnosticCode::LexicalError
                 }
             );
             if invalid_count {
@@ -468,7 +468,7 @@ fn raw_token_and_decoded_string_limits_have_independent_exact_boundaries() -> Te
                         .diagnostic()
                         .test_value()?
                         .code(),
-                    DiagnosticCode::TOKEN_BYTES_LIMIT_EXCEEDED
+                    DiagnosticCode::TokenBytesLimitExceeded
                 );
             }
         }

@@ -10,7 +10,6 @@ pub use foundation::{
 pub use kind::{DiagnosticFieldStatus, DiagnosticKind, DiagnosticStage};
 pub use parameters::{
     DiagnosticMessage, DiagnosticParameter, DiagnosticParameterValue, DiagnosticParameters,
-    MAX_DIAGNOSTIC_PARAMETER_NAME_BYTES, MAX_DIAGNOSTIC_PARAMETERS,
 };
 pub use related::{DiagnosticLabel, DiagnosticLabelInput, RelatedLocation, RelatedLocationRole};
 
@@ -66,7 +65,7 @@ const fn empty_source_span() -> SourceSpan {
     SourceSpan::new(SourceId::new(0), Span::empty())
 }
 
-pub const MAX_RELATED_LOCATIONS: usize = 8;
+const MAX_RELATED_LOCATIONS: usize = 8;
 
 #[macro_export]
 macro_rules! diagnostic_context {
@@ -236,6 +235,10 @@ pub struct Diagnostic {
 }
 
 impl Diagnostic {
+    pub const fn max_related_locations() -> usize {
+        MAX_RELATED_LOCATIONS
+    }
+
     /// Creates an emergency diagnostic from static final text without allocating.
     pub const fn emergency(code: DiagnosticCode, message: &'static str) -> Self {
         Self {
@@ -411,7 +414,7 @@ impl Diagnostic {
         let DiagnosticStorage::Complete(details) = &mut self.storage else {
             return Err(out.fail(BudgetError::Allocation));
         };
-        if details.labels.len() >= MAX_RELATED_LOCATIONS {
+        if details.labels.len() >= Self::max_related_locations() {
             self.statuses.set_related_locations_truncated(true);
             self.statuses.set(
                 DiagnosticStatusField::RelatedLocations,
@@ -710,7 +713,7 @@ impl Diagnostic {
         }
         if matches!(
             self.code,
-            DiagnosticCode::ALLOCATION_FAILED | DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED
+            DiagnosticCode::AllocationFailed | DiagnosticCode::DiagnosticLimitReached
         ) {
             self.statuses.set(
                 DiagnosticStatusField::Path,

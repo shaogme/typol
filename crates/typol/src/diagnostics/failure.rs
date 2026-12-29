@@ -201,15 +201,15 @@ impl Failure {
     pub(crate) fn code(self) -> DiagnosticCode {
         match self {
             Self::ResourceLimit(limit) => limit.diagnostic_code(),
-            Self::ConversionDepth { .. } => DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED,
-            Self::Allocation => DiagnosticCode::ALLOCATION_FAILED,
+            Self::ConversionDepth { .. } => DiagnosticCode::TypeBindingDepthLimitExceeded,
+            Self::Allocation => DiagnosticCode::AllocationFailed,
             Self::Capacity(capacity) => capacity.diagnostic_code(),
             Self::Internal(internal) => internal.diagnostic_code(),
             #[cfg(test)]
-            Self::BindingMismatch => DiagnosticCode::TYPE_BINDING_ERROR,
-            Self::RecursiveType | Self::ArrayLength => DiagnosticCode::TYPE_BINDING_ERROR,
-            Self::Conversion | Self::ConversionAt(_) => DiagnosticCode::RUST_CONVERSION_ERROR,
-            Self::Encoding | Self::SecretOutput => DiagnosticCode::CONFIG_ENCODING_ERROR,
+            Self::BindingMismatch => DiagnosticCode::TypeBindingError,
+            Self::RecursiveType | Self::ArrayLength => DiagnosticCode::TypeBindingError,
+            Self::Conversion | Self::ConversionAt(_) => DiagnosticCode::RustConversionError,
+            Self::Encoding | Self::SecretOutput => DiagnosticCode::ConfigEncodingError,
         }
     }
 

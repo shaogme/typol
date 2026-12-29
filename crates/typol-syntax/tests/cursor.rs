@@ -165,7 +165,7 @@ fn current_consumption_and_cached_error_consumption_are_independent_of_scanning(
     );
     for _ in 0..2 {
         let error = cursor.peek_next().test_value()?.diagnostic().test_value()?;
-        test_assert_eq!(error.code(), DiagnosticCode::LEXICAL_ERROR);
+        test_assert_eq!(error.code(), DiagnosticCode::LexicalError);
         test_assert_eq!(error.primary().test_value()?.span().start(), 7);
     }
     let LexEvent::Token(token) = cursor.bump().test_value()? else {
@@ -180,7 +180,7 @@ fn current_consumption_and_cached_error_consumption_are_independent_of_scanning(
                 .diagnostic()
                 .test_value()?
                 .code(),
-            DiagnosticCode::LEXICAL_ERROR
+            DiagnosticCode::LexicalError
         );
     }
     test_assert!(matches!(cursor.bump().test_value()?, LexEvent::Error(_)));
@@ -242,7 +242,7 @@ fn fatal_event_is_stable_and_never_turns_into_eof() -> TestResult {
                     .diagnostic()
                     .test_value()?
                     .code(),
-                DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED
+                DiagnosticCode::StringBytesLimitExceeded
             );
             test_assert!(matches!(
                 cursor.peek_next().test_value()?,
@@ -295,10 +295,7 @@ fn source_byte_limit_is_checked_when_bytes_are_consumed() -> TestResult {
     )
     .test_value()?;
     let diagnostic = cursor.peek().test_value()?.diagnostic().test_value()?;
-    test_assert_eq!(
-        diagnostic.code(),
-        DiagnosticCode::SOURCE_BYTES_LIMIT_EXCEEDED
-    );
+    test_assert_eq!(diagnostic.code(), DiagnosticCode::SourceBytesLimitExceeded);
     test_assert_eq!(diagnostic.primary().test_value()?.span().start(), 3);
 
     Ok(())

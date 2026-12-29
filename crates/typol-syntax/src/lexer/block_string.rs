@@ -592,7 +592,7 @@ impl BlockStringDecoder {
     ) -> OResult<'slot, Diagnostic> {
         let mut diagnostic = SyntaxDiagnostic::make(
             MessageBuild {
-                code: DiagnosticCode::LEXICAL_ERROR,
+                code: DiagnosticCode::LexicalError,
                 span: span.source_span(),
                 budget: context.budget,
                 translator: context.translator,

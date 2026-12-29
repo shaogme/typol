@@ -14,7 +14,7 @@ use typol::{
     TypolStage, ValidatedConfigValue, WriteOptions,
     binding::{
         BindOptions, BindingLimitError, BindingLimits, BindingMismatchKind, BindingShape,
-        BudgetedTypol, CodecStage, ConversionLimits, MAX_CONVERSION_DEPTH, TypedSchema,
+        BudgetedTypol, CodecStage, ConversionLimits, TypedSchema,
     },
     config::{
         ConfigEditOptions as ConfigEditOptionsFromConfig,
@@ -268,23 +268,29 @@ fn public_binding_errors_expose_reason_path_and_shapes() -> TestResult {
 #[test]
 fn public_conversion_limits_reject_depths_above_the_hard_cap() -> TestResult {
     assert_eq!(
-        ConversionLimits::new(10, MAX_CONVERSION_DEPTH)
+        ConversionLimits::new(10, ConversionLimits::maximum_supported_depth())
             .test_value()?
             .max_depth(),
-        MAX_CONVERSION_DEPTH
+        ConversionLimits::maximum_supported_depth()
     );
-    let error = ConversionLimits::new(10, MAX_CONVERSION_DEPTH + 1)
+    let error = ConversionLimits::new(10, ConversionLimits::maximum_supported_depth() + 1)
         .err()
         .test_value()?;
-    assert_eq!(error.requested_depth(), MAX_CONVERSION_DEPTH + 1);
-    assert_eq!(error.maximum_depth(), MAX_CONVERSION_DEPTH);
+    assert_eq!(
+        error.requested_depth(),
+        ConversionLimits::maximum_supported_depth() + 1
+    );
+    assert_eq!(
+        error.maximum_depth(),
+        ConversionLimits::maximum_supported_depth()
+    );
     assert_eq!(
         ConversionLimits::default()
-            .with_max_depth(MAX_CONVERSION_DEPTH + 1)
+            .with_max_depth(ConversionLimits::maximum_supported_depth() + 1)
             .err()
             .test_value()?
             .maximum_depth(),
-        MAX_CONVERSION_DEPTH
+        ConversionLimits::maximum_supported_depth()
     );
     Ok(())
 }
@@ -293,25 +299,38 @@ fn public_conversion_limits_reject_depths_above_the_hard_cap() -> TestResult {
 fn public_binding_limits_validate_depth_at_construction_and_update() -> TestResult {
     let zero_depth = BindingLimits::new(10, 0, 5, 100).test_value()?;
     assert_eq!(zero_depth.max_depth(), 0);
-    let maximum_depth = BindingLimits::new(10, MAX_CONVERSION_DEPTH, 5, 100).test_value()?;
-    assert_eq!(maximum_depth.max_depth(), MAX_CONVERSION_DEPTH);
+    let maximum_depth =
+        BindingLimits::new(10, ConversionLimits::maximum_supported_depth(), 5, 100).test_value()?;
+    assert_eq!(
+        maximum_depth.max_depth(),
+        ConversionLimits::maximum_supported_depth()
+    );
 
     let construction_error: BindingLimitError =
-        BindingLimits::new(10, MAX_CONVERSION_DEPTH + 1, 5, 100)
+        BindingLimits::new(10, ConversionLimits::maximum_supported_depth() + 1, 5, 100)
             .err()
             .test_value()?;
     assert_eq!(
         construction_error.requested_depth(),
-        MAX_CONVERSION_DEPTH + 1
+        ConversionLimits::maximum_supported_depth() + 1
     );
-    assert_eq!(construction_error.maximum_depth(), MAX_CONVERSION_DEPTH);
+    assert_eq!(
+        construction_error.maximum_depth(),
+        ConversionLimits::maximum_supported_depth()
+    );
 
     let update_error: BindingLimitError = maximum_depth
-        .with_max_depth(MAX_CONVERSION_DEPTH + 1)
+        .with_max_depth(ConversionLimits::maximum_supported_depth() + 1)
         .err()
         .test_value()?;
-    assert_eq!(update_error.requested_depth(), MAX_CONVERSION_DEPTH + 1);
-    assert_eq!(update_error.maximum_depth(), MAX_CONVERSION_DEPTH);
+    assert_eq!(
+        update_error.requested_depth(),
+        ConversionLimits::maximum_supported_depth() + 1
+    );
+    assert_eq!(
+        update_error.maximum_depth(),
+        ConversionLimits::maximum_supported_depth()
+    );
     assert_eq!(maximum_depth.with_max_depth(0).test_value()?.max_depth(), 0);
     assert_eq!(
         BindOptions::default()
@@ -349,7 +368,7 @@ fn full_validation_errors_own_schema_snapshots_and_safe_diagnostics() -> TestRes
         .diagnostics()
         .first()
         .test_expect("validation errors should include diagnostics")?;
-    assert_eq!(diagnostic.code(), DiagnosticCode::CONFIG_VALIDATION_ERROR);
+    assert_eq!(diagnostic.code(), DiagnosticCode::ConfigValidationError);
     assert_eq!(diagnostic.primary(), None);
     assert_eq!(diagnostic.value_source(), Some(ValueSource::RustValue));
     assert_eq!(diagnostic.message().test_value()?, "value is hidden");
@@ -454,7 +473,7 @@ fn typed_rust_io_enforces_enum_variant_restrictions() -> TestResult {
             .first()
             .test_expect("restricted Rust writes should include a validation diagnostic")?
             .code(),
-        DiagnosticCode::CONFIG_VALIDATION_ERROR
+        DiagnosticCode::ConfigValidationError
     );
     let read_error = TestOpeo::error(|out| {
         binding.deserialize(
@@ -470,7 +489,7 @@ fn typed_rust_io_enforces_enum_variant_restrictions() -> TestResult {
             .first()
             .test_expect("restricted Rust reads should include a validation diagnostic")?
             .code(),
-        DiagnosticCode::CONFIG_VALIDATION_ERROR
+        DiagnosticCode::ConfigValidationError
     );
     Ok(())
 }
@@ -502,7 +521,7 @@ fn config_value_processor_enforces_enum_variant_restrictions() -> TestResult {
             .first()
             .test_expect("restricted external values should include a validation diagnostic")?
             .code(),
-        DiagnosticCode::CONFIG_VALIDATION_ERROR
+        DiagnosticCode::ConfigValidationError
     );
     Ok(())
 }
@@ -569,7 +588,7 @@ fn arbitrary_input_provenance_defaults_and_validation_are_public() -> TestResult
             .first()
             .test_expect("validation errors should include diagnostics")?
             .code(),
-        DiagnosticCode::CONFIG_VALIDATION_ERROR
+        DiagnosticCode::ConfigValidationError
     );
     assert_eq!(
         errors
@@ -602,7 +621,7 @@ fn shared_budget_mismatch_and_exhausted_balance_are_rejected() -> TestResult {
             .first()
             .test_expect("budget mismatches should include diagnostics")?
             .code(),
-        DiagnosticCode::CONFIG_PARSER_INVARIANT_FAILURE
+        DiagnosticCode::ConfigParserInvariantFailure
     );
     let input = object(ValueSupport::scalar(|builder, out| {
         builder.add_unsigned(1, ValueSource::RustValue, out)
@@ -621,7 +640,7 @@ fn shared_budget_mismatch_and_exhausted_balance_are_rejected() -> TestResult {
             .first()
             .test_expect("budget mismatches should include diagnostics")?
             .code(),
-        DiagnosticCode::CONFIG_VALIDATION_INVARIANT_FAILURE
+        DiagnosticCode::ConfigValidationInvariantFailure
     );
     let budget = TestOpeo::value(|out| ExecutionBudget::new(*options.execution(), out))?;
     TestOpeo::value::<BudgetError, _>(|out| budget.consume(options.execution().max_steps(), out))?;
@@ -642,7 +661,7 @@ fn shared_budget_mismatch_and_exhausted_balance_are_rejected() -> TestResult {
             .first()
             .test_expect("resource exhaustion should include diagnostics")?
             .code(),
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED
+        DiagnosticCode::ExecutionStepsLimitExceeded
     );
     Ok(())
 }
@@ -687,7 +706,7 @@ fn parsing_and_final_target_share_the_same_step_limit() -> TestResult {
             .first()
             .test_expect("decode errors should include diagnostics")?
             .code(),
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED
+        DiagnosticCode::ExecutionStepsLimitExceeded
     );
     let options = WriteOptions::new(0)
         .with_validation(ConfigValidationOptions::new(
@@ -710,7 +729,7 @@ fn parsing_and_final_target_share_the_same_step_limit() -> TestResult {
             .first()
             .test_expect("encode errors should include diagnostics")?
             .code(),
-        DiagnosticCode::CONFIG_FORMAT_OUTPUT_BYTES_LIMIT_EXCEEDED
+        DiagnosticCode::ConfigFormatOutputBytesLimitExceeded
     );
     Ok(())
 }
@@ -742,7 +761,7 @@ fn encoding_rejects_unrepresentable_values_after_schema_validation() -> TestResu
             .first()
             .test_expect("encode errors should include diagnostics")?
             .code(),
-        DiagnosticCode::CONFIG_ENCODING_ERROR
+        DiagnosticCode::ConfigEncodingError
     );
     assert!(!format!("{errors:?} {errors}").contains("secret"));
     Ok(())
@@ -1073,8 +1092,9 @@ fn sourced_binding_preserves_origins_and_returns_the_validated_tree() -> TestRes
 
 #[test]
 fn optional_sourced_values_keep_environment_origin_and_conversion_limits() -> TestResult {
-    let options = TypolOptions::default()
-        .with_conversion(ConversionLimits::new(2, MAX_CONVERSION_DEPTH).test_value()?);
+    let options = TypolOptions::default().with_conversion(
+        ConversionLimits::new(2, ConversionLimits::maximum_supported_depth()).test_value()?,
+    );
     let loader = SchemaLoader::new(options);
     let loaded = TestOpeo::value(|out| {
         loader.compile_text(
@@ -1308,13 +1328,13 @@ fn facade_depth_contract_roundtrips_at_127_and_128_and_rejects_129_early() -> Te
         .test_expect("binding at depth 129 should return a conversion-depth diagnostic")?;
     assert_eq!(
         diagnostic.code(),
-        DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED
+        DiagnosticCode::TypeBindingDepthLimitExceeded
     );
     assert_eq!(
         diagnostic
             .context()
             .and_then(|context| context.object_range()),
-        Some((129, MAX_CONVERSION_DEPTH))
+        Some((129, ConversionLimits::maximum_supported_depth()))
     );
     assert_eq!(
         diagnostic.context().map(|context| context.failure_point()),
@@ -1326,7 +1346,10 @@ fn facade_depth_contract_roundtrips_at_127_and_128_and_rejects_129_early() -> Te
         .err()
         .test_value()?;
     assert_eq!(limit_error.requested_depth(), 129);
-    assert_eq!(limit_error.maximum_depth(), MAX_CONVERSION_DEPTH);
+    assert_eq!(
+        limit_error.maximum_depth(),
+        ConversionLimits::maximum_supported_depth()
+    );
     Ok(())
 }
 

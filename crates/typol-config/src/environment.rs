@@ -24,7 +24,7 @@ use core::str::from_utf8;
 #[cfg(test)]
 use typol_core::ExecutionLimits;
 #[cfg(test)]
-use typol_test_support::*;
+use typol_test_support::{TestExtract, TestResult, TestSlot, test_eq};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum EnvironmentError {

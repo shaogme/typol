@@ -8,7 +8,7 @@ use typol_schema::{
     SchemaSource,
     opeo::{OResult, Out},
 };
-use typol_test_support::*;
+use typol_test_support::{OwnedReadSource, TestResult, test_verify, test_verify_eq};
 
 #[derive(Default)]
 struct Imports {
@@ -135,7 +135,7 @@ fn regex_on_resolved_non_string_alias_is_rejected() -> TestResult {
         errors
             .diagnostics()
             .iter()
-            .any(|d| d.code() == DiagnosticCode::SCHEMA_SEMANTIC_ERROR)
+            .any(|d| d.code() == DiagnosticCode::SchemaSemanticError)
     );
     Ok(())
 }

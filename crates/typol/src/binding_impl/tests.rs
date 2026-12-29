@@ -347,7 +347,7 @@ fn missing_extra_duplicate_nominal_and_foreign_descriptors_are_rejected() -> Tes
     assert_eq!(bind_code::<Bad<3>>(&schema, BindOptions::default())?, 14);
     assert_eq!(
         bind_code::<Bad<4>>(&schema, BindOptions::default())?,
-        DiagnosticCode::TYPE_BINDING_INVARIANT_FAILURE.get(),
+        DiagnosticCode::TypeBindingInvariantFailure.get(),
     );
     let schema = compile("entry struct Root { value: u8, other: u8 }")?;
     assert_eq!(bind_code::<Bad<2>>(&schema, BindOptions::default())?, 14);
@@ -471,7 +471,7 @@ fn aliases_use_bottom_nominal_names_and_keep_use_site_metadata() -> TestResult {
             &session,
             out,
         ))?)?,
-        DiagnosticCode::TYPE_BINDING_INVARIANT_FAILURE.get()
+        DiagnosticCode::TypeBindingInvariantFailure.get()
     );
     Ok(())
 }
@@ -494,15 +494,15 @@ fn active_type_cycles_and_resource_limits_are_rejected_before_child_resolution()
     for (limits, expected_code) in [
         (
             BindingLimits::new(0, 128, 100, 262_144).test_value()?,
-            DiagnosticCode::TYPE_BINDING_NODES_LIMIT_EXCEEDED,
+            DiagnosticCode::TypeBindingNodesLimitExceeded,
         ),
         (
             BindingLimits::new(100, 0, 100, 262_144).test_value()?,
-            DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED,
+            DiagnosticCode::TypeBindingDepthLimitExceeded,
         ),
         (
             BindingLimits::new(100, 128, 100, 3).test_value()?,
-            DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED,
+            DiagnosticCode::StringBytesLimitExceeded,
         ),
     ] {
         let options = BindOptions::new(limits, ExecutionLimits::new(16_777_216, 67_108_864));

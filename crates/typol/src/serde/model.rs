@@ -577,7 +577,7 @@ mod tests {
             .diagnostic_context(0)
             .test_expect("serde conversion errors should preserve static context")?;
 
-        assert_eq!(diagnostic.code(), DiagnosticCode::RUST_CONVERSION_ERROR);
+        assert_eq!(diagnostic.code(), DiagnosticCode::RustConversionError);
         assert_eq!(context.subsystem(), "typol");
         assert_eq!(context.stage(), "serde");
         assert_eq!(context.failure_point(), "serde-user-custom-rejection");
@@ -624,7 +624,7 @@ mod tests {
                 .first()
                 .test_expect("copy invariant failure should have a diagnostic")?
                 .code(),
-            DiagnosticCode::VALUE_STRUCTURE_INVARIANT_FAILURE
+            DiagnosticCode::ValueStructureInvariantFailure
         );
         assert!(StdError::source(&errors).is_some());
         Ok(())

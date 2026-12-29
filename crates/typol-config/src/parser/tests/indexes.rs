@@ -16,7 +16,9 @@ use opeo::{ErrSlot, OResult, Out};
 use typol_core::{BudgetError, Diagnostic, ExecutionLimits, PathSegment, SliceSource, ValueKind};
 use typol_policy::{ExcerptLimits, RegexOptions};
 use typol_semantic::{SchemaAccessError, TypeKind};
-use typol_test_support::*;
+use typol_test_support::{
+    TestCheck, TestExtract, TestFailure, TestResult, TestSlot, test_assert, test_eq,
+};
 
 struct CountingProvider {
     names: Vec<String>,

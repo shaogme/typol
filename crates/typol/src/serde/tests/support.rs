@@ -113,9 +113,9 @@ impl<E: fmt::Debug> CallError<E> {
     }
 }
 
-pub(crate) struct Model;
+pub(crate) struct SerdeTestModel;
 
-impl Model {
+impl SerdeTestModel {
     pub(crate) fn encode<T: Serialize>(
         ty: TypeView<'_>,
         value: &T,
@@ -203,7 +203,7 @@ impl SerdeTestSupport {
             TestOpeoOutcome::Value(value) => Ok(Some(value)),
             TestOpeoOutcome::Error(errors)
                 if errors.diagnostics().last().is_some_and(|diagnostic| {
-                    diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED
+                    diagnostic.code() == DiagnosticCode::AllocationFailed
                 }) =>
             {
                 Ok(None)

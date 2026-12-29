@@ -1,5 +1,3 @@
-use typol_test_support::TestOpeoOutcome;
-
 use typol_config::{
     ConfigLimits, ConfigParseOptions, ConfigParseRequest, ConfigParser, ConfigValidationOptions,
     ConfigValidationRequest, ConfigValueProcessor, Environment, EnvironmentError,
@@ -12,7 +10,9 @@ use typol_schema::{
     SchemaCompileOptions, SchemaCompiler, SchemaResolver, SchemaSource, SourceObserver,
 };
 use typol_semantic::CompiledSchema;
-use typol_test_support::*;
+use typol_test_support::{
+    TestExtract, TestOpeo, TestOpeoOutcome, TestResult, test_assert, test_eq,
+};
 
 struct Provider {
     bytes: Option<Vec<u8>>,
@@ -97,7 +97,7 @@ fn parse(
         TestOpeoOutcome::Value(_) => TestOpeoOutcome::Value(()),
         TestOpeoOutcome::Error(errors) => {
             TestOpeoOutcome::Error(errors.diagnostics().last().map_or(
-                DiagnosticCode::CONFIG_VALIDATION_INVARIANT_FAILURE,
+                DiagnosticCode::ConfigValidationInvariantFailure,
                 |diagnostic| diagnostic.code(),
             ))
         }
@@ -243,15 +243,15 @@ fn nesting_depth_boundaries_match_for_text_normalization_and_validation() -> Tes
                     options(below, generous_execution()),
                     &mut provider(),
                 ),
-                TestOpeoOutcome::Error(DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED)
+                TestOpeoOutcome::Error(DiagnosticCode::ConfigValueDepthLimitExceeded)
             )?;
             test_eq!(
                 normalization_error(&schema, external_value(&schema, case.source)?, below),
-                Some(DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED)
+                Some(DiagnosticCode::ConfigValueDepthLimitExceeded)
             )?;
             test_eq!(
                 validation_error(&schema, external_value(&schema, case.source)?, below),
-                Some(DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED)
+                Some(DiagnosticCode::ConfigValueDepthLimitExceeded)
             )?;
         }
     }
@@ -293,7 +293,7 @@ fn environment_cache_and_constructed_copies_have_independent_exact_limits() -> T
                 .with_max_environment_bytes(192)
                 .with_max_constructed_text_bytes(268)
                 .with_max_display_name_bytes(6),
-            DiagnosticCode::ENVIRONMENT_ENTRIES_LIMIT_EXCEEDED,
+            DiagnosticCode::EnvironmentEntriesLimitExceeded,
         ),
         (
             ConfigLimits::default()
@@ -301,7 +301,7 @@ fn environment_cache_and_constructed_copies_have_independent_exact_limits() -> T
                 .with_max_environment_bytes(191)
                 .with_max_constructed_text_bytes(268)
                 .with_max_display_name_bytes(6),
-            DiagnosticCode::ENVIRONMENT_BYTES_LIMIT_EXCEEDED,
+            DiagnosticCode::EnvironmentBytesLimitExceeded,
         ),
         (
             ConfigLimits::default()
@@ -309,7 +309,7 @@ fn environment_cache_and_constructed_copies_have_independent_exact_limits() -> T
                 .with_max_environment_bytes(192)
                 .with_max_constructed_text_bytes(267)
                 .with_max_display_name_bytes(6),
-            DiagnosticCode::CONFIG_TEXT_BYTES_LIMIT_EXCEEDED,
+            DiagnosticCode::ConfigTextBytesLimitExceeded,
         ),
     ] {
         provider.names.clear();
@@ -339,7 +339,7 @@ fn environment_cache_and_constructed_copies_have_independent_exact_limits() -> T
             ),
             &mut provider
         ),
-        TestOpeoOutcome::Error(DiagnosticCode::ENVIRONMENT_ENTRIES_LIMIT_EXCEEDED)
+        TestOpeoOutcome::Error(DiagnosticCode::EnvironmentEntriesLimitExceeded)
     )?;
     test_assert!(provider.names.is_empty())?;
 
@@ -367,7 +367,7 @@ fn missing_environment_entries_count_and_repeat_names_use_cache() -> TestResult<
             ),
             &mut provider
         ),
-        TestOpeoOutcome::Error(DiagnosticCode::ENVIRONMENT_ENTRIES_LIMIT_EXCEEDED)
+        TestOpeoOutcome::Error(DiagnosticCode::EnvironmentEntriesLimitExceeded)
     )?;
     test_eq!(provider.names, ["A"])?;
     provider.names.clear();
@@ -431,7 +431,7 @@ fn discarded_fallback_still_consumes_constructed_text() -> TestResult<()> {
             ),
             &mut provider
         ),
-        TestOpeoOutcome::Error(DiagnosticCode::CONFIG_TEXT_BYTES_LIMIT_EXCEEDED)
+        TestOpeoOutcome::Error(DiagnosticCode::ConfigTextBytesLimitExceeded)
     )?;
     test_eq!(provider.names, ["X"])?;
 
@@ -446,8 +446,8 @@ enum Quota {
 
 fn quota_error(quota: Quota) -> DiagnosticCode {
     match quota {
-        Quota::Steps => DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED,
-        Quota::Workspace => DiagnosticCode::WORKSPACE_BYTES_LIMIT_EXCEEDED,
+        Quota::Steps => DiagnosticCode::ExecutionStepsLimitExceeded,
+        Quota::Workspace => DiagnosticCode::WorkspaceBytesLimitExceeded,
     }
 }
 
@@ -558,7 +558,7 @@ fn display_name_limit_precedes_provider_read() -> TestResult<()> {
             ),
             &mut provider
         ),
-        TestOpeoOutcome::Error(DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED)
+        TestOpeoOutcome::Error(DiagnosticCode::StringBytesLimitExceeded)
     )?;
     test_assert!(provider.names.is_empty())?;
 
@@ -602,7 +602,7 @@ fn defaults_count_each_owned_key_field_variant_and_string_copy() -> TestResult<(
                 if quota == text_bytes {
                     TestOpeoOutcome::Value(())
                 } else {
-                    TestOpeoOutcome::Error(DiagnosticCode::CONFIG_TEXT_BYTES_LIMIT_EXCEEDED)
+                    TestOpeoOutcome::Error(DiagnosticCode::ConfigTextBytesLimitExceeded)
                 }
             )?;
         }
@@ -634,7 +634,7 @@ fn nested_quantifiers_unique_and_sum_share_one_balance() -> TestResult<()> {
             options(generous_config(), execution(Quota::Steps, limit - 1)),
             &mut provider()
         ),
-        TestOpeoOutcome::Error(DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED)
+        TestOpeoOutcome::Error(DiagnosticCode::ExecutionStepsLimitExceeded)
     )?;
 
     Ok(())
@@ -655,10 +655,10 @@ fn unicode_error_finalization_uses_remaining_steps_and_safe_emergency_exit() -> 
             &mut provider(),
         )
         .test_error()?;
-        if code == DiagnosticCode::CONFIG_VALIDATION_ERROR {
+        if code == DiagnosticCode::ConfigValidationError {
             high = middle;
         } else {
-            test_eq!(code, DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED)?;
+            test_eq!(code, DiagnosticCode::ExecutionStepsLimitExceeded)?;
             low = middle + 1;
         }
     }
@@ -669,7 +669,7 @@ fn unicode_error_finalization_uses_remaining_steps_and_safe_emergency_exit() -> 
             options(generous_config(), execution(Quota::Steps, low)),
             &mut provider()
         ),
-        TestOpeoOutcome::Error(DiagnosticCode::CONFIG_VALIDATION_ERROR)
+        TestOpeoOutcome::Error(DiagnosticCode::ConfigValidationError)
     )?;
     let mut provider = provider();
     let errors = TestOpeo::outcome(|out| {
@@ -687,7 +687,7 @@ fn unicode_error_finalization_uses_remaining_steps_and_safe_emergency_exit() -> 
     .test_error()?;
     test_eq!(
         errors.diagnostics().last().test_value()?.code(),
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED
+        DiagnosticCode::ExecutionStepsLimitExceeded
     )?;
     test_assert!(errors.diagnostics().last().test_value()?.path().is_none())?;
     test_assert!(!format!("{errors:?}").contains(&"é".repeat(10)))?;
@@ -714,16 +714,16 @@ fn enum_syntax_and_container_recovery_share_diagnostic_budget() -> TestResult<()
                 &mut provider(),
             )
             .test_error()?;
-            if code == DiagnosticCode::CONFIG_SYNTAX_ERROR {
+            if code == DiagnosticCode::ConfigSyntaxError {
                 high = middle;
             } else {
-                test_eq!(code, DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED)?;
+                test_eq!(code, DiagnosticCode::ExecutionStepsLimitExceeded)?;
                 low = middle + 1;
             }
         }
         for (quota, expected) in [
-            (low, DiagnosticCode::CONFIG_SYNTAX_ERROR),
-            (low - 1, DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED),
+            (low, DiagnosticCode::ConfigSyntaxError),
+            (low - 1, DiagnosticCode::ExecutionStepsLimitExceeded),
         ] {
             test_eq!(
                 parse(

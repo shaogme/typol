@@ -7,6 +7,8 @@ use typol_i18n::{Language, Translator};
 use typol_policy::{RegexOptions, ValueLimits};
 use typol_syntax::{InputLimits, StreamLimits};
 
+const MAX_DIAGNOSTIC_COUNT: usize = 1024;
+
 /// Configuration-specific cumulative limits with finite defaults that hosts can tune.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ConfigLimits {
@@ -21,7 +23,9 @@ pub struct ConfigLimits {
 
 impl ConfigLimits {
     /// Hard limit for diagnostics; larger requests are capped at this value.
-    pub const MAX_DIAGNOSTICS: usize = 1024;
+    pub const fn maximum_diagnostic_count() -> usize {
+        MAX_DIAGNOSTIC_COUNT
+    }
 
     pub const fn max_source_bytes(&self) -> usize {
         self.max_source_bytes
@@ -78,8 +82,8 @@ impl ConfigLimits {
     }
 
     pub const fn with_max_diagnostics(mut self, value: usize) -> Self {
-        self.max_diagnostics = if value > Self::MAX_DIAGNOSTICS {
-            Self::MAX_DIAGNOSTICS
+        self.max_diagnostics = if value > Self::maximum_diagnostic_count() {
+            Self::maximum_diagnostic_count()
         } else {
             value
         };
@@ -165,7 +169,7 @@ impl ConfigParseOptions {
             regex,
             config,
             execution,
-            stream: StreamLimits::DEFAULT,
+            stream: StreamLimits::default_limits(),
             translator: Translator::new(Language::English),
         }
     }

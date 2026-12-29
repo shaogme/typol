@@ -61,8 +61,8 @@ impl ConversionErrorKind {
 
     const fn code(self) -> DiagnosticCode {
         match self {
-            Self::InternalBindingInvariant => DiagnosticCode::RUST_CONVERSION_INVARIANT_FAILURE,
-            _ => DiagnosticCode::RUST_CONVERSION_ERROR,
+            Self::InternalBindingInvariant => DiagnosticCode::RustConversionInvariantFailure,
+            _ => DiagnosticCode::RustConversionError,
         }
     }
 

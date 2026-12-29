@@ -306,7 +306,7 @@ impl<'source> RecoveryCursor<'source> {
                     return Err(
                         out.fail(ParseFailure::from(DiagnosticFactory::make_diagnostic(
                             DetailedDiagnosticRequest {
-                                code: DiagnosticCode::CONFIG_PARSE_DEPTH_LIMIT_EXCEEDED,
+                                code: DiagnosticCode::ConfigParseDepthLimitExceeded,
                                 message: t! {
                                     name: "diagnostic.config.delimiter_nesting_limit",
                                     locale: self.translator,
@@ -395,7 +395,7 @@ impl Recovery {
                 if let Some(span) = diagnostic.located_primary() {
                     context.session.pin(span.source_span(), span.location());
                     if span.source_id() == context.source_id
-                        && diagnostic.code() != DiagnosticCode::CONFIG_VALIDATION_ERROR
+                        && diagnostic.code() != DiagnosticCode::ConfigValidationError
                     {
                         context.session.begin_secret(span.span().start());
                     }
@@ -462,7 +462,7 @@ impl Recovery {
                         LiteralParser::context_diagnostic(
                             ContextDiagnosticRequest {
                                 context,
-                                code: DiagnosticCode::CONFIG_SYNTAX_ERROR,
+                                code: DiagnosticCode::ConfigSyntaxError,
                                 message: t! {
                                     name: "diagnostic.syntax.mismatched_closing_delimiter",
                                     locale: context.session.translator(),
@@ -482,7 +482,7 @@ impl Recovery {
                         .iter()
                         .next_back()
                         .is_some_and(|previous| {
-                            previous.code() == DiagnosticCode::CONFIG_SYNTAX_ERROR
+                            previous.code() == DiagnosticCode::ConfigSyntaxError
                                 && previous.primary() == Some(span.source_span())
                         });
                 if !already_reported {

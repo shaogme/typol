@@ -82,44 +82,38 @@ impl ResourceLimit {
 
     pub const fn diagnostic_code(self) -> DiagnosticCode {
         match self {
-            Self::SourceBytes => DiagnosticCode::SOURCE_BYTES_LIMIT_EXCEEDED,
-            Self::SchemaTotalBytes => DiagnosticCode::SCHEMA_TOTAL_BYTES_LIMIT_EXCEEDED,
-            Self::SchemaSourceCount => DiagnosticCode::SCHEMA_SOURCE_COUNT_LIMIT_EXCEEDED,
-            Self::SchemaImportDepth => DiagnosticCode::SCHEMA_IMPORT_DEPTH_LIMIT_EXCEEDED,
-            Self::ExecutionSteps => DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED,
-            Self::WorkspaceBytes => DiagnosticCode::WORKSPACE_BYTES_LIMIT_EXCEEDED,
-            Self::SchemaParseDepth => DiagnosticCode::SCHEMA_PARSE_DEPTH_LIMIT_EXCEEDED,
-            Self::TokenBytes => DiagnosticCode::TOKEN_BYTES_LIMIT_EXCEEDED,
-            Self::StringBytes => DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED,
-            Self::SchemaAstNodes => DiagnosticCode::SCHEMA_AST_NODES_LIMIT_EXCEEDED,
-            Self::ConfigParseDepth => DiagnosticCode::CONFIG_PARSE_DEPTH_LIMIT_EXCEEDED,
-            Self::ConfigValueDepth => DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED,
-            Self::ConfigValueNodes => DiagnosticCode::CONFIG_VALUE_NODES_LIMIT_EXCEEDED,
-            Self::ConfigTextBytes => DiagnosticCode::CONFIG_TEXT_BYTES_LIMIT_EXCEEDED,
-            Self::EnvironmentEntries => DiagnosticCode::ENVIRONMENT_ENTRIES_LIMIT_EXCEEDED,
-            Self::EnvironmentBytes => DiagnosticCode::ENVIRONMENT_BYTES_LIMIT_EXCEEDED,
-            Self::ValidationTraversal => DiagnosticCode::VALIDATION_TRAVERSAL_LIMIT_EXCEEDED,
-            Self::RegexCompilationBudget => DiagnosticCode::REGEX_COMPILATION_BUDGET_EXCEEDED,
-            Self::RegexPatternBytes => DiagnosticCode::REGEX_PATTERN_BYTES_LIMIT_EXCEEDED,
-            Self::RegexNestingDepth => DiagnosticCode::REGEX_NESTING_DEPTH_LIMIT_EXCEEDED,
-            Self::RegexInstructionCount => DiagnosticCode::REGEX_INSTRUCTION_COUNT_LIMIT_EXCEEDED,
-            Self::RegexCharacterRanges => DiagnosticCode::REGEX_CHARACTER_RANGES_LIMIT_EXCEEDED,
-            Self::RegexExecutionSteps => DiagnosticCode::REGEX_EXECUTION_STEPS_LIMIT_EXCEEDED,
-            Self::RegexSearchSteps => DiagnosticCode::REGEX_SEARCH_STEPS_LIMIT_EXCEEDED,
-            Self::RegexWorkspaceBytes => DiagnosticCode::REGEX_WORKSPACE_BYTES_LIMIT_EXCEEDED,
-            Self::RegexScratchStates => DiagnosticCode::REGEX_SCRATCH_STATES_LIMIT_EXCEEDED,
-            Self::TypeBindingDepth => DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED,
-            Self::SchemaFormatOutputBytes => {
-                DiagnosticCode::SCHEMA_FORMAT_OUTPUT_BYTES_LIMIT_EXCEEDED
-            }
-            Self::ConfigFormatOutputBytes => {
-                DiagnosticCode::CONFIG_FORMAT_OUTPUT_BYTES_LIMIT_EXCEEDED
-            }
-            Self::FormattingWorkspaceBytes => {
-                DiagnosticCode::FORMATTING_WORKSPACE_BYTES_LIMIT_EXCEEDED
-            }
-            Self::FormattingNestingDepth => DiagnosticCode::FORMATTING_NESTING_DEPTH_LIMIT_EXCEEDED,
-            Self::TypeBindingNodes => DiagnosticCode::TYPE_BINDING_NODES_LIMIT_EXCEEDED,
+            Self::SourceBytes => DiagnosticCode::SourceBytesLimitExceeded,
+            Self::SchemaTotalBytes => DiagnosticCode::SchemaTotalBytesLimitExceeded,
+            Self::SchemaSourceCount => DiagnosticCode::SchemaSourceCountLimitExceeded,
+            Self::SchemaImportDepth => DiagnosticCode::SchemaImportDepthLimitExceeded,
+            Self::ExecutionSteps => DiagnosticCode::ExecutionStepsLimitExceeded,
+            Self::WorkspaceBytes => DiagnosticCode::WorkspaceBytesLimitExceeded,
+            Self::SchemaParseDepth => DiagnosticCode::SchemaParseDepthLimitExceeded,
+            Self::TokenBytes => DiagnosticCode::TokenBytesLimitExceeded,
+            Self::StringBytes => DiagnosticCode::StringBytesLimitExceeded,
+            Self::SchemaAstNodes => DiagnosticCode::SchemaAstNodesLimitExceeded,
+            Self::ConfigParseDepth => DiagnosticCode::ConfigParseDepthLimitExceeded,
+            Self::ConfigValueDepth => DiagnosticCode::ConfigValueDepthLimitExceeded,
+            Self::ConfigValueNodes => DiagnosticCode::ConfigValueNodesLimitExceeded,
+            Self::ConfigTextBytes => DiagnosticCode::ConfigTextBytesLimitExceeded,
+            Self::EnvironmentEntries => DiagnosticCode::EnvironmentEntriesLimitExceeded,
+            Self::EnvironmentBytes => DiagnosticCode::EnvironmentBytesLimitExceeded,
+            Self::ValidationTraversal => DiagnosticCode::ValidationTraversalLimitExceeded,
+            Self::RegexCompilationBudget => DiagnosticCode::RegexCompilationBudgetExceeded,
+            Self::RegexPatternBytes => DiagnosticCode::RegexPatternBytesLimitExceeded,
+            Self::RegexNestingDepth => DiagnosticCode::RegexNestingDepthLimitExceeded,
+            Self::RegexInstructionCount => DiagnosticCode::RegexInstructionCountLimitExceeded,
+            Self::RegexCharacterRanges => DiagnosticCode::RegexCharacterRangesLimitExceeded,
+            Self::RegexExecutionSteps => DiagnosticCode::RegexExecutionStepsLimitExceeded,
+            Self::RegexSearchSteps => DiagnosticCode::RegexSearchStepsLimitExceeded,
+            Self::RegexWorkspaceBytes => DiagnosticCode::RegexWorkspaceBytesLimitExceeded,
+            Self::RegexScratchStates => DiagnosticCode::RegexScratchStatesLimitExceeded,
+            Self::TypeBindingDepth => DiagnosticCode::TypeBindingDepthLimitExceeded,
+            Self::SchemaFormatOutputBytes => DiagnosticCode::SchemaFormatOutputBytesLimitExceeded,
+            Self::ConfigFormatOutputBytes => DiagnosticCode::ConfigFormatOutputBytesLimitExceeded,
+            Self::FormattingWorkspaceBytes => DiagnosticCode::FormattingWorkspaceBytesLimitExceeded,
+            Self::FormattingNestingDepth => DiagnosticCode::FormattingNestingDepthLimitExceeded,
+            Self::TypeBindingNodes => DiagnosticCode::TypeBindingNodesLimitExceeded,
         }
     }
 

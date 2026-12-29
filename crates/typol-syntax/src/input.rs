@@ -139,13 +139,15 @@ impl Error for StreamLimitsError {}
 
 impl StreamLimits {
     /// Default stream window and per-token ceiling.
-    pub const DEFAULT: Self = Self {
-        chunk_bytes: match NonZeroUsize::new(8192) {
-            Some(value) => value,
-            None => NonZeroUsize::MIN,
-        },
-        max_token_bytes: 1_048_576,
-    };
+    pub const fn default_limits() -> Self {
+        Self {
+            chunk_bytes: match NonZeroUsize::new(8192) {
+                Some(value) => value,
+                None => NonZeroUsize::MIN,
+            },
+            max_token_bytes: 1_048_576,
+        }
+    }
 
     /// Creates valid stream limits; a zero window returns a named option error immediately.
     pub const fn try_new(
@@ -172,7 +174,7 @@ impl StreamLimits {
 
 impl Default for StreamLimits {
     fn default() -> Self {
-        Self::DEFAULT
+        Self::default_limits()
     }
 }
 
@@ -488,7 +490,7 @@ impl<'input> Input<'input> {
         let source_span = SourceSpan::new(self.source_id, span);
         let mut error = SyntaxDiagnostic::make(
             MessageBuild {
-                code: DiagnosticCode::LEXICAL_ERROR,
+                code: DiagnosticCode::LexicalError,
                 span: source_span,
                 budget: &self.budget,
                 translator: self.translator,
@@ -678,7 +680,7 @@ impl<'input> Input<'input> {
                 SyntaxDiagnostic::resource_limit(limit, self.mark().source_span(), self.translator)
             }
             SourceReadErrorKind::AllocationFailed => SyntaxDiagnostic::emergency(
-                DiagnosticCode::ALLOCATION_FAILED,
+                DiagnosticCode::AllocationFailed,
                 t! {
                     name: "diagnostic.emergency.allocation_failed",
                     locale: self.translator,
@@ -691,7 +693,7 @@ impl<'input> Input<'input> {
                 self.mark().source_span(),
             ),
             SourceReadErrorKind::HostFailure => SyntaxDiagnostic::emergency(
-                DiagnosticCode::SOURCE_INPUT_ERROR,
+                DiagnosticCode::SourceInputError,
                 t! {
                     name: "diagnostic.emergency.source_input_error",
                     locale: self.translator,
@@ -805,8 +807,7 @@ mod tests {
         let error = call(&mut errors, |out| input.byte(4, out))
             .test_error()
             .map_err(|_| TestFailure)?;
-        if error.code() != DiagnosticCode::SOURCE_INPUT_INVARIANT_FAILURE || input.pending_len != 4
-        {
+        if error.code() != DiagnosticCode::SourceInputInvariantFailure || input.pending_len != 4 {
             return Err(TestFailure);
         }
         let context = error.context().ok_or(TestFailure)?;

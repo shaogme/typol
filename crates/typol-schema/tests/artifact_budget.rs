@@ -10,7 +10,7 @@ use typol_schema::{
     opeo::{OResult, Out},
 };
 use typol_semantic::SchemaAccessError;
-use typol_test_support::*;
+use typol_test_support::{TestExpect, TestExtract, TestResult, test_verify, test_verify_eq};
 
 const LIMIT: usize = 67_108_864;
 
@@ -196,7 +196,7 @@ fn semantic_error_survives_later_location_exhaustion() -> TestResult {
     test_verify_eq!(errors.diagnostics().len(), 2);
     test_verify_eq!(
         errors.diagnostics().first().test_value()?.code(),
-        DiagnosticCode::SCHEMA_SEMANTIC_ERROR
+        DiagnosticCode::SchemaSemanticError
     );
     test_verify_eq!(
         errors.diagnostics().get(1).test_value()?.code(),

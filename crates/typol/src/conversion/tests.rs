@@ -26,9 +26,15 @@ use typol_test_support::{TestExpect, TestExtract, TestResult, test_verify_eq as 
 #[cfg(feature = "std")]
 use std::collections::HashMap;
 
+const ENUM_SCHEMA: &str = "enum Choice { Unit, Number(i128), Object { count: u8, name: string } } entry struct Root { value: Choice }";
+
 pub(crate) struct ConversionTestSupport;
 
 impl ConversionTestSupport {
+    pub(crate) const fn enum_schema() -> &'static str {
+        ENUM_SCHEMA
+    }
+
     pub(crate) fn dynamic(value: ConfigValue) -> TestResult<ConfigValue> {
         dynamic(value)
     }
@@ -354,7 +360,7 @@ fn handwritten_recursive_conversion_reports_reentrant_dispatch() -> TestResult {
             &session,
             ConversionLimits::default(),
         )?)?,
-        DiagnosticCode::RUST_CONVERSION_INVARIANT_FAILURE.get()
+        DiagnosticCode::RustConversionInvariantFailure.get()
     );
     let config = dynamic(TestValues::unsigned(1))?;
     assert_eq!(
@@ -364,7 +370,7 @@ fn handwritten_recursive_conversion_reports_reentrant_dispatch() -> TestResult {
             &session,
             ConversionLimits::default(),
         )?)?,
-        DiagnosticCode::RUST_CONVERSION_INVARIANT_FAILURE.get()
+        DiagnosticCode::RustConversionInvariantFailure.get()
     );
     Ok(())
 }
@@ -410,7 +416,7 @@ fn renamed_reordered_nested_fields_follow_schema_order() -> TestResult {
     let shallow_limits = ConversionLimits::new(100, 1).test_value()?;
     assert_eq!(
         BindingTestSupport::code(encode_error(&binding, &value, &session, shallow_limits,)?)?,
-        DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED.get()
+        DiagnosticCode::TypeBindingDepthLimitExceeded.get()
     );
     assert_eq!(
         BindingTestSupport::code(decode_error(
@@ -419,7 +425,7 @@ fn renamed_reordered_nested_fields_follow_schema_order() -> TestResult {
             &session,
             shallow_limits,
         )?)?,
-        DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED.get()
+        DiagnosticCode::TypeBindingDepthLimitExceeded.get()
     );
     Ok(())
 }
@@ -480,7 +486,7 @@ fn hash_map_uses_unicode_key_order_and_counts_keys_as_nodes() -> TestResult {
             &session,
             ConversionLimits::new(9, 2).test_value()?,
         )?)?,
-        DiagnosticCode::TYPE_BINDING_NODES_LIMIT_EXCEEDED.get()
+        DiagnosticCode::TypeBindingNodesLimitExceeded.get()
     );
     Ok(())
 }
@@ -621,8 +627,6 @@ impl Typol for Choice {
         }
     }
 }
-
-pub(crate) const ENUM_SCHEMA: &str = "enum Choice { Unit, Number(i128), Object { count: u8, name: string } } entry struct Root { value: Choice }";
 
 #[test]
 fn three_enum_payloads_roundtrip_with_variant_and_field_reordering() -> TestResult {

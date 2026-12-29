@@ -1,5 +1,3 @@
-use typol_test_support::TestOpeoOutcome;
-
 use std::collections::BTreeMap;
 use typol_config::{
     ConfigLimits, ConfigParseErrors, ConfigParseOptions, ConfigParseRequest, ConfigParser,
@@ -17,7 +15,10 @@ use typol_schema::{
     SchemaSource, SourceObserver,
 };
 use typol_semantic::CompiledSchema;
-use typol_test_support::*;
+use typol_test_support::{
+    OwnedReadSource, TestCheck, TestExtract, TestFailure, TestOpeo, TestOpeoOutcome, TestResult,
+    ValueViewInput, test_assert, test_eq, test_verify,
+};
 
 static SOURCE_RANGE_INVARIANT: DiagnosticContext = diagnostic_context!(
     "typol-config-tests",
@@ -410,7 +411,7 @@ fn missing_required_environment_fails_all_original_fixtures_safely() -> TestResu
             provider.assert_cached(fixture)?;
             errors
         };
-        assert_code(&errors, DiagnosticCode::CONFIG_VALUE_ERROR)?;
+        assert_code(&errors, DiagnosticCode::ConfigValueError)?;
         test_eq!(errors.config_source_name(), Some(fixture.name))?;
         for diagnostic in errors.diagnostics() {
             test_eq!(diagnostic.message().test_value()?, "value is hidden")?;
@@ -555,55 +556,55 @@ fn illegal_environment_never_uses_valid_fallback_or_exposes_secret_text() -> Tes
             fixture: &SERVER,
             name: "TYPOL_NET_PORT",
             bytes: b"65536",
-            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+            code: DiagnosticCode::ConfigValueError,
         },
         EnvironmentFailureCase {
             fixture: &SERVER,
             name: "TYPOL_WORKER_THREADS",
             bytes: b"0",
-            code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            code: DiagnosticCode::ConfigValidationError,
         },
         EnvironmentFailureCase {
             fixture: &SERVER,
             name: "TYPOL_CLIENT_SECRET",
             bytes: b"short",
-            code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            code: DiagnosticCode::ConfigValidationError,
         },
         EnvironmentFailureCase {
             fixture: &DATABASE,
             name: "TYPOL_DB_HOST",
             bytes: b"999.1.2.3",
-            code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            code: DiagnosticCode::ConfigValidationError,
         },
         EnvironmentFailureCase {
             fixture: &DATABASE,
             name: "TYPOL_DB_PORT",
             bytes: b"",
-            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+            code: DiagnosticCode::ConfigValueError,
         },
         EnvironmentFailureCase {
             fixture: &DATABASE,
             name: "TYPOL_DB_PASSWORD",
             bytes: &[0xff],
-            code: DiagnosticCode::CONFIG_ENVIRONMENT_ERROR,
+            code: DiagnosticCode::ConfigEnvironmentError,
         },
         EnvironmentFailureCase {
             fixture: &ALL_TYPES,
             name: "TYPOL_SAMPLE_ACTIVE",
             bytes: b"false trailing",
-            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+            code: DiagnosticCode::ConfigValueError,
         },
         EnvironmentFailureCase {
             fixture: &ALL_TYPES,
             name: "TYPOL_SAMPLE_SLUG",
             bytes: b"INVALID",
-            code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            code: DiagnosticCode::ConfigValidationError,
         },
         EnvironmentFailureCase {
             fixture: &ALL_TYPES,
             name: "TYPOL_SECRET_TOKEN",
             bytes: b"",
-            code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            code: DiagnosticCode::ConfigValidationError,
         },
     ] {
         let schema = compile(case.fixture)?;
@@ -657,7 +658,7 @@ fn shared_environment_is_read_once_but_each_field_checks_its_own_rules() -> Test
             &TestResources::default(),
         )
         .test_error()?;
-        assert_code(&errors, DiagnosticCode::CONFIG_VALIDATION_ERROR)?;
+        assert_code(&errors, DiagnosticCode::ConfigValidationError)?;
         let fields: Vec<_> = errors
             .diagnostics()
             .iter()
@@ -688,17 +689,17 @@ fn unauthorized_names_and_invalid_fallbacks_fail_before_environment_reads() -> T
         FallbackCase {
             old: "app_name: env(\"TYPOL_APP_NAME\", \"gateway-core\")",
             new: "app_name: env(\"typol_app_name\", \"gateway-core\")",
-            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+            code: DiagnosticCode::ConfigValueError,
         },
         FallbackCase {
             old: "app_name: env(\"TYPOL_APP_NAME\", \"gateway-core\")",
             new: "app_name: env(\"UNAUTHORIZED\", \"gateway-core\")",
-            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+            code: DiagnosticCode::ConfigValueError,
         },
         FallbackCase {
             old: "app_name: env(\"TYPOL_APP_NAME\", \"gateway-core\")",
             new: "app_name: env(\"TYPOL_APP_NAME\", \"INVALID\")",
-            code: DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            code: DiagnosticCode::ConfigValidationError,
         },
     ] {
         let text = replace(&SERVER, case.old, case.new)?;
@@ -812,7 +813,7 @@ fn fixture_counterexamples_reject_collections_and_complete_tree_assertions() -> 
             &TestResources::default(),
         )
         .test_error()?;
-        assert_code(&errors, DiagnosticCode::CONFIG_VALIDATION_ERROR)?;
+        assert_code(&errors, DiagnosticCode::ConfigValidationError)?;
         for diagnostic in errors.diagnostics() {
             test_assert!(
                 errors
@@ -847,18 +848,18 @@ fn map_failures_keep_source_order_and_diagnostic_budget_stops_later_reads() -> T
         let errors = parse(&ALL_TYPES, &schema, &text, &mut provider, &limits).test_error()?;
         test_eq!(errors.diagnostics().len(), budget.clamp(1, 2))?;
         if budget <= 1 {
-            assert_code(&errors, DiagnosticCode::CONFIG_VALIDATION_ERROR)?;
+            assert_code(&errors, DiagnosticCode::ConfigValidationError)?;
             test_assert!(errors.is_truncated())?;
             test_assert!(!provider.calls.contains_key("TYPOL_NOTIFY_TOKEN"))?;
         } else if budget == 2 {
             test_eq!(
                 errors.diagnostics().last().test_value()?.code(),
-                DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED
+                DiagnosticCode::DiagnosticLimitReached
             )?;
             test_assert!(errors.is_truncated())?;
             test_assert!(!provider.calls.contains_key("TYPOL_NOTIFY_TOKEN"))?;
         } else {
-            assert_code(&errors, DiagnosticCode::CONFIG_VALIDATION_ERROR)?;
+            assert_code(&errors, DiagnosticCode::ConfigValidationError)?;
             test_assert!(!errors.is_truncated())?;
             let keys: Vec<_> = errors
                 .diagnostics()
@@ -908,7 +909,7 @@ fn imported_schema_labels_and_provider_failures_use_public_owned_errors() -> Tes
     )
     .test_error()?;
     let diagnostic = TestCheck::item(errors.diagnostics(), 0)?;
-    assert_code(&errors, DiagnosticCode::CONFIG_VALIDATION_ERROR)?;
+    assert_code(&errors, DiagnosticCode::ConfigValidationError)?;
     test_assert!(
         diagnostic
             .labels()
@@ -923,15 +924,15 @@ fn imported_schema_labels_and_provider_failures_use_public_owned_errors() -> Tes
         for (error, code) in [
             (
                 EnvironmentError::HostFailure,
-                DiagnosticCode::CONFIG_ENVIRONMENT_ERROR,
+                DiagnosticCode::ConfigEnvironmentError,
             ),
             (
                 EnvironmentError::AllocationFailed,
-                DiagnosticCode::ALLOCATION_FAILED,
+                DiagnosticCode::AllocationFailed,
             ),
             (
                 EnvironmentError::ResourceLimit(ResourceLimit::EnvironmentBytes),
-                DiagnosticCode::ENVIRONMENT_BYTES_LIMIT_EXCEEDED,
+                DiagnosticCode::EnvironmentBytesLimitExceeded,
             ),
         ] {
             let mut provider = MemoryEnvironment {
@@ -964,24 +965,24 @@ fn fixture_resource_boundaries_accept_exact_limit_and_reject_one_less() -> TestR
             ConfigLimitBuilder {
                 with_limit: ConfigLimits::with_max_source_bytes,
                 upper: fixture.config.len(),
-                expected: &[DiagnosticCode::SOURCE_BYTES_LIMIT_EXCEEDED],
+                expected: &[DiagnosticCode::SourceBytesLimitExceeded],
             },
             ConfigLimitBuilder {
                 with_limit: ConfigLimits::with_max_string_bytes,
                 upper: 256,
-                expected: &[DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED],
+                expected: &[DiagnosticCode::StringBytesLimitExceeded],
             },
             ConfigLimitBuilder {
                 with_limit: ConfigLimits::with_max_value_nodes,
                 upper: 512,
-                expected: &[DiagnosticCode::CONFIG_VALUE_NODES_LIMIT_EXCEEDED],
+                expected: &[DiagnosticCode::ConfigValueNodesLimitExceeded],
             },
             ConfigLimitBuilder {
                 with_limit: ConfigLimits::with_max_nesting_depth,
                 upper: 32,
                 expected: &[
-                    DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED,
-                    DiagnosticCode::VALIDATION_TRAVERSAL_LIMIT_EXCEEDED,
+                    DiagnosticCode::ConfigValueDepthLimitExceeded,
+                    DiagnosticCode::ValidationTraversalLimitExceeded,
                 ],
             },
         ];
@@ -1021,7 +1022,7 @@ fn fixture_resource_boundaries_accept_exact_limit_and_reject_one_less() -> TestR
                         .with_execution(limits.regex.execution().with_max_search_steps(value))
                 },
                 upper: 4096,
-                expected: DiagnosticCode::REGEX_SEARCH_STEPS_LIMIT_EXCEEDED,
+                expected: DiagnosticCode::RegexSearchStepsLimitExceeded,
             },
             ResourceLimitSetter {
                 set: |limits, value| {
@@ -1030,7 +1031,7 @@ fn fixture_resource_boundaries_accept_exact_limit_and_reject_one_less() -> TestR
                     limits.regex = limits.regex.with_limits(regex_limits);
                 },
                 upper: 4096,
-                expected: DiagnosticCode::REGEX_SCRATCH_STATES_LIMIT_EXCEEDED,
+                expected: DiagnosticCode::RegexScratchStatesLimitExceeded,
             },
         ];
         for setter in resource_setters {
@@ -1066,7 +1067,7 @@ fn fixture_resource_boundaries_accept_exact_limit_and_reject_one_less() -> TestR
         let mut provider = MemoryEnvironment::required(fixture);
         assert_code(
             &parse(fixture, &schema, fixture.config, &mut provider, &limits).test_error()?,
-            DiagnosticCode::SOURCE_BYTES_LIMIT_EXCEEDED,
+            DiagnosticCode::SourceBytesLimitExceeded,
         )?;
         provider.assert_cached(fixture)?;
     }

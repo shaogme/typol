@@ -372,7 +372,9 @@ impl MapIndex {
 #[cfg(test)]
 mod tests {
     use crate::parser::map_index::{EntryId, MapIndex};
-    use typol_test_support::*;
+    use typol_test_support::{
+        TestExtract, TestResult, TestSlot, ValueFactory, test_assert, test_eq,
+    };
 
     use alloc::{format, vec::Vec};
     use typol_core::{BudgetError, Diagnostic, ValueKind};

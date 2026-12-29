@@ -10,7 +10,10 @@ use typol_core::{
     ConfigValue, DiagnosticCode, ResourceLimit, SliceSource, ValueKind, ValueSource, ValueView,
 };
 use typol_semantic::CompiledSchema;
-use typol_test_support::*;
+use typol_test_support::{
+    TestCheck, TestExtract, TestFailure, TestOpeoOutcome, TestResult, TestSlot, ValueViewInput,
+    test_assert, test_eq,
+};
 
 pub(super) struct EnvironmentTest;
 
@@ -95,7 +98,7 @@ fn authorization_and_name_validation_precede_fallback_and_reads() -> TestResult<
         .test_error()?;
         test_eq!(
             TestCheck::item(errors.diagnostics(), 0)?.code(),
-            DiagnosticCode::CONFIG_VALUE_ERROR
+            DiagnosticCode::ConfigValueError
         )?;
         test_eq!(provider.calls(), 0)?;
     }
@@ -235,7 +238,7 @@ fn missing_cache_and_all_priorities_preserve_sources() -> TestResult<()> {
     .test_error()?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.code(),
-        DiagnosticCode::CONFIG_VALUE_ERROR
+        DiagnosticCode::ConfigValueError
     )?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.value_source(),
@@ -311,7 +314,7 @@ fn temporary_fallback_nodes_and_option_wrappers_obey_limits() -> TestResult<()> 
             if budget < required {
                 test_eq!(
                     TestCheck::item(value.test_error()?.diagnostics(), 0)?.code(),
-                    DiagnosticCode::CONFIG_VALUE_NODES_LIMIT_EXCEEDED
+                    DiagnosticCode::ConfigValueNodesLimitExceeded
                 )?;
             } else {
                 test_assert!(value.is_ok())?;
@@ -391,7 +394,7 @@ fn environment_entry_limits_precede_provider_reads() -> TestResult<()> {
         let errors = EnvironmentTest::run(&schema, source, &mut provider, &limits).test_error()?;
         test_eq!(
             TestCheck::item(errors.diagnostics(), 0)?.code(),
-            DiagnosticCode::ENVIRONMENT_ENTRIES_LIMIT_EXCEEDED
+            DiagnosticCode::EnvironmentEntriesLimitExceeded
         )?;
         test_eq!(provider.calls(), expected_calls)?;
     }

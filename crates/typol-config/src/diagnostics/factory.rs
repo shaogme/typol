@@ -129,7 +129,7 @@ impl ExecutionDiagnostic {
         } = location;
         let code = match result {
             Ok(true) => return Ok(None),
-            Ok(false) => DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            Ok(false) => DiagnosticCode::ConfigValidationError,
             Err(error) => ExecutionDiagnostic::code(error),
         };
         let error = result.err();
@@ -146,7 +146,7 @@ impl ExecutionDiagnostic {
             translator,
         });
         if let Some(error) = error {
-            if diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED {
+            if diagnostic.code() == DiagnosticCode::AllocationFailed {
                 return Err(out.fail(diagnostic));
             }
             if diagnostic.is_emergency() {
@@ -171,7 +171,7 @@ impl ExecutionDiagnostic {
                 }
             }
         }
-        if diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED {
+        if diagnostic.code() == DiagnosticCode::AllocationFailed {
             return Err(out.fail(diagnostic));
         }
         if diagnostic.is_emergency() {
@@ -209,8 +209,8 @@ impl ExecutionDiagnostic {
                 InternalError::SchemaAccessInvariantFailure(error.context()).diagnostic_code()
             }
             EvalFailure::ResourceLimit(limit) => limit.diagnostic_code(),
-            EvalFailure::Arithmetic => DiagnosticCode::CONFIG_VALIDATION_ERROR,
-            EvalFailure::Allocation => DiagnosticCode::ALLOCATION_FAILED,
+            EvalFailure::Arithmetic => DiagnosticCode::ConfigValidationError,
+            EvalFailure::Allocation => DiagnosticCode::AllocationFailed,
             EvalFailure::CapacityExceeded(capacity) => capacity.diagnostic_code(),
         }
     }
@@ -536,9 +536,9 @@ impl DiagnosticFactory {
             name: "diagnostic.emergency.diagnostic_limit_reached",
             locale: translator,
         } {
-            Ok(message) => Diagnostic::emergency(DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED, message),
+            Ok(message) => Diagnostic::emergency(DiagnosticCode::DiagnosticLimitReached, message),
             Err(error) => {
-                Diagnostic::translation_failure(DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED, error)
+                Diagnostic::translation_failure(DiagnosticCode::DiagnosticLimitReached, error)
             }
         };
         diagnostic.set_context(Some(CONFIG_DIAGNOSTIC_LIMIT));

@@ -63,14 +63,14 @@ impl From<SpanError> for TestError {
 
 type TestResult<T> = Result<T, TestError>;
 
-struct TestSlots {
+struct DefaultsTestSlots {
     build_errors: TestSlot<BuildError>,
     budget_errors: TestSlot<BudgetError>,
     value_errors: TestSlot<ValueError>,
     span_errors: TestSlot<SpanError>,
 }
 
-impl TestSlots {
+impl DefaultsTestSlots {
     fn new() -> Self {
         Self {
             build_errors: TestSlot::default(),
@@ -109,13 +109,13 @@ impl TestSlots {
     }
 }
 
-fn span(slots: &mut TestSlots) -> TestResult<SourceSpan> {
+fn span(slots: &mut DefaultsTestSlots) -> TestResult<SourceSpan> {
     let span = slots.span(|out| Span::new(0, 0, out))?;
     Ok(SourceSpan::new(SourceId::new(0), span))
 }
 
 fn config_value(
-    slots: &mut TestSlots,
+    slots: &mut DefaultsTestSlots,
     operation: impl for<'slot, 'borrow> FnOnce(
         &mut ConfigValueBuilder,
         Out<'slot, 'borrow, ValueError>,
@@ -129,14 +129,14 @@ fn config_value(
     Ok(value)
 }
 
-fn unsigned_value(slots: &mut TestSlots, value: u128) -> TestResult<ConfigValue> {
+fn unsigned_value(slots: &mut DefaultsTestSlots, value: u128) -> TestResult<ConfigValue> {
     config_value(slots, |builder, out| {
         builder.add_unsigned(value, ValueSource::RustValue, out)
     })
 }
 
 fn unsigned_pair_array_value(
-    slots: &mut TestSlots,
+    slots: &mut DefaultsTestSlots,
     first: u128,
     second: u128,
 ) -> TestResult<ConfigValue> {
@@ -147,7 +147,11 @@ fn unsigned_pair_array_value(
     })
 }
 
-fn scalar(slots: &mut TestSlots, model: &mut Builder, builtin: BuiltinType) -> TestResult<TypeId> {
+fn scalar(
+    slots: &mut DefaultsTestSlots,
+    model: &mut Builder,
+    builtin: BuiltinType,
+) -> TestResult<TypeId> {
     let execution = slots.budget(|out| model.execution().try_clone(out))?;
     let id_span = span(slots)?;
     let id = slots.build(|out| model.reserve_type(id_span, out))?;
@@ -170,7 +174,7 @@ fn scalar(slots: &mut TestSlots, model: &mut Builder, builtin: BuiltinType) -> T
     Ok(id)
 }
 
-fn base(slots: &mut TestSlots) -> TestResult<(Builder, TypeId)> {
+fn base(slots: &mut DefaultsTestSlots) -> TestResult<(Builder, TypeId)> {
     let execution = slots
         .budget(|out| ExecutionBudget::new(ExecutionLimits::new(67_108_864, 67_108_864), out))?;
     let regex_execution =
@@ -207,7 +211,7 @@ fn base(slots: &mut TestSlots) -> TestResult<(Builder, TypeId)> {
 }
 
 fn budget_items<T: Copy>(
-    slots: &mut TestSlots,
+    slots: &mut DefaultsTestSlots,
     items: &[T],
     execution: &ExecutionBudget,
 ) -> TestResult<ChargedVec<T>> {
@@ -217,7 +221,7 @@ fn budget_items<T: Copy>(
 }
 
 fn field(
-    slots: &mut TestSlots,
+    slots: &mut DefaultsTestSlots,
     model: &mut Builder,
     root: TypeId,
     ty: TypeId,
@@ -236,7 +240,11 @@ fn field(
     Ok(())
 }
 
-fn freeze_failure(slots: &mut TestSlots, model: Builder, root: TypeId) -> TestResult<BuildError> {
+fn freeze_failure(
+    slots: &mut DefaultsTestSlots,
+    model: Builder,
+    root: TypeId,
+) -> TestResult<BuildError> {
     let execution = slots.budget(|out| model.execution().try_clone(out))?;
     let source_location = SourceLocation::new(1, 1).ok_or(TestError::MissingLocation)?;
     let source_locations = vec![(
@@ -260,7 +268,7 @@ fn freeze_failure(slots: &mut TestSlots, model: Builder, root: TypeId) -> TestRe
 
 #[test]
 fn freeze_rejects_default_values_that_violate_inherited_rules() -> TestResult<()> {
-    let mut slots = TestSlots::new();
+    let mut slots = DefaultsTestSlots::new();
     let (mut model, root) = base(&mut slots)?;
     let integer = scalar(&mut slots, &mut model, BuiltinType::U8)?;
     let execution = slots.budget(|out| model.execution().try_clone(out))?;
@@ -315,7 +323,7 @@ fn freeze_rejects_default_values_that_violate_inherited_rules() -> TestResult<()
 
 #[test]
 fn freeze_distinguishes_default_arithmetic_failures_from_constraint_failures() -> TestResult<()> {
-    let mut slots = TestSlots::new();
+    let mut slots = DefaultsTestSlots::new();
     let (mut model, root) = base(&mut slots)?;
     let integer = scalar(&mut slots, &mut model, BuiltinType::U8)?;
     let execution = slots.budget(|out| model.execution().try_clone(out))?;

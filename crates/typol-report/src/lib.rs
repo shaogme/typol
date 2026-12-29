@@ -633,7 +633,7 @@ mod tests {
     #[test]
     fn report_propagates_a_frozen_translation_failure() {
         let diagnostic = Diagnostic::failure(
-            DiagnosticCode::CONFIG_VALUE_ERROR,
+            DiagnosticCode::ConfigValueError,
             DiagnosticFailure::Translation(RenderError::InvalidCatalog),
         );
         let source_name = |_: SourceId| None;

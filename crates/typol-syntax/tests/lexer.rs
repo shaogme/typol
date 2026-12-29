@@ -268,7 +268,7 @@ fn malformed_numbers_report_errors_and_allow_scanning_to_resume() -> TestResult 
             LexEvent::Eof(_) => break,
             LexEvent::Token(_) => {}
             LexEvent::Error(diagnostic) => {
-                test_assert_eq!(diagnostic.code(), DiagnosticCode::LEXICAL_ERROR);
+                test_assert_eq!(diagnostic.code(), DiagnosticCode::LexicalError);
                 spans.push(diagnostic.primary().test_value()?.span());
             }
             _ => return Err(TestFailure),
@@ -369,7 +369,7 @@ fn strings_decode_supported_escapes_and_reject_invalid_forms() -> TestResult {
         .test_value()?
         .diagnostic()
         .test_value()?;
-    test_assert_eq!(diagnostic.code(), DiagnosticCode::LEXICAL_ERROR);
+    test_assert_eq!(diagnostic.code(), DiagnosticCode::LexicalError);
     test_assert_eq!(
         (
             diagnostic.primary().test_value()?.span().start(),
@@ -410,7 +410,7 @@ fn strings_decode_supported_escapes_and_reject_invalid_forms() -> TestResult {
         .test_value()?
         .diagnostic()
         .test_value()?;
-    test_assert_eq!(diagnostic.code(), DiagnosticCode::LEXICAL_ERROR);
+    test_assert_eq!(diagnostic.code(), DiagnosticCode::LexicalError);
     test_assert_eq!(diagnostic.primary().test_value()?.span().end(), 11);
 
     Ok(())
@@ -539,7 +539,7 @@ fn malformed_block_strings_report_lexical_errors() -> TestResult {
             .test_value()?
             .diagnostic()
             .test_value()?;
-        test_assert_eq!(diagnostic.code(), DiagnosticCode::LEXICAL_ERROR);
+        test_assert_eq!(diagnostic.code(), DiagnosticCode::LexicalError);
     }
 
     Ok(())
@@ -688,7 +688,7 @@ fn malformed_comments_and_non_ascii_whitespace_have_precise_spans() -> TestResul
         .test_value()?
         .diagnostic()
         .test_value()?;
-    test_assert_eq!(diagnostic.code(), DiagnosticCode::LEXICAL_ERROR);
+    test_assert_eq!(diagnostic.code(), DiagnosticCode::LexicalError);
     test_assert_eq!(
         (
             diagnostic.primary().test_value()?.span().start(),
@@ -718,7 +718,7 @@ fn malformed_comments_and_non_ascii_whitespace_have_precise_spans() -> TestResul
         .test_value()?
         .diagnostic()
         .test_value()?;
-    test_assert_eq!(diagnostic.code(), DiagnosticCode::LEXICAL_ERROR);
+    test_assert_eq!(diagnostic.code(), DiagnosticCode::LexicalError);
     test_assert_eq!(
         (
             diagnostic.primary().test_value()?.span().start(),
@@ -762,7 +762,7 @@ fn malformed_comments_and_non_ascii_whitespace_have_precise_spans() -> TestResul
         .test_value()?
         .diagnostic()
         .test_value()?;
-    test_assert_eq!(diagnostic.code(), DiagnosticCode::LEXICAL_ERROR);
+    test_assert_eq!(diagnostic.code(), DiagnosticCode::LexicalError);
     test_assert_eq!(
         (
             diagnostic.primary().test_value()?.span().start(),
@@ -792,7 +792,7 @@ fn malformed_comments_and_non_ascii_whitespace_have_precise_spans() -> TestResul
         .test_value()?
         .diagnostic()
         .test_value()?;
-    test_assert_eq!(diagnostic.code(), DiagnosticCode::LEXICAL_ERROR);
+    test_assert_eq!(diagnostic.code(), DiagnosticCode::LexicalError);
     test_assert_eq!(diagnostic.primary().test_value()?.span().end(), 13);
 
     Ok(())
@@ -925,10 +925,7 @@ fn decoded_string_limit_counts_decoded_utf8_bytes() -> TestResult {
         .test_value()?
         .diagnostic()
         .test_value()?;
-    test_assert_eq!(
-        diagnostic.code(),
-        DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED
-    );
+    test_assert_eq!(diagnostic.code(), DiagnosticCode::StringBytesLimitExceeded);
 
     Ok(())
 }
@@ -970,9 +967,9 @@ fn block_string_limits_count_source_token_and_decoded_output_separately() -> Tes
                 test_assert_eq!(
                     event.diagnostic().test_value()?.code(),
                     if token_limit < source.len() {
-                        DiagnosticCode::TOKEN_BYTES_LIMIT_EXCEEDED
+                        DiagnosticCode::TokenBytesLimitExceeded
                     } else {
-                        DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED
+                        DiagnosticCode::StringBytesLimitExceeded
                     }
                 );
             }

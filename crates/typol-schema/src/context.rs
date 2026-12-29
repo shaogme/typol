@@ -22,7 +22,7 @@ use typol_core::{DiagnosticCode, ExecutionLimits, SourceId, Span};
 #[cfg(test)]
 use typol_i18n::Language;
 #[cfg(test)]
-use typol_test_support::*;
+use typol_test_support::{TestExtract, TestResult, TestValueExt, test_verify_eq};
 
 /// All compilation phases explicitly share one execution budget; the diagnostic collector only receives failures.
 pub(crate) struct CompileContext {
@@ -478,7 +478,7 @@ fn freeze_default_failures_map_to_semantic_diagnostics() -> TestResult {
         span,
         &diagnostics,
     );
-    test_verify_eq!(constraint.code(), DiagnosticCode::SCHEMA_SEMANTIC_ERROR);
+    test_verify_eq!(constraint.code(), DiagnosticCode::SchemaSemanticError);
     test_verify_eq!(
         constraint.message().test_value()?,
         "schema default does not satisfy the constraint"
@@ -493,7 +493,7 @@ fn freeze_default_failures_map_to_semantic_diagnostics() -> TestResult {
         span,
         &diagnostics,
     );
-    test_verify_eq!(evaluation.code(), DiagnosticCode::SCHEMA_SEMANTIC_ERROR);
+    test_verify_eq!(evaluation.code(), DiagnosticCode::SchemaSemanticError);
     test_verify_eq!(
         evaluation.message().test_value()?,
         "schema default numeric evaluation failed"

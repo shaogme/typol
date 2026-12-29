@@ -226,7 +226,7 @@ fn every_recoverable_allocation_failure_is_atomic_including_persistent_oom() -> 
             let actual = scope.finish();
             assert_eq!(
                 code,
-                Some(DiagnosticCode::ALLOCATION_FAILED),
+                Some(DiagnosticCode::AllocationFailed),
                 "failure point {fail_at}, persistent rejection {persistent}"
             );
             assert_eq!(

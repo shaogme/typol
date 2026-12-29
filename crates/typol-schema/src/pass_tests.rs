@@ -24,7 +24,9 @@ use crate::{
     types::{ResolvedTypeGraph, TypeGraphCompiler},
 };
 use opeo::{ErrSlot, OResult, Out};
-use typol_test_support::*;
+use typol_test_support::{
+    TestResult, TestResultExt, TestSlot, TestValueExt, test_verify, test_verify_eq,
+};
 
 const LIMIT: usize = 67_108_864;
 
@@ -523,7 +525,7 @@ fn public_entry_can_stop_in_types_annotations_expressions_and_defaults() -> Test
             errors
                 .diagnostics()
                 .iter()
-                .all(|error| error.code() != DiagnosticCode::SCHEMA_SEMANTIC_ERROR)
+                .all(|error| error.code() != DiagnosticCode::SchemaSemanticError)
         );
     }
     Ok(())

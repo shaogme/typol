@@ -161,7 +161,7 @@ fn layout_preserves_codes_labels_paths_provenance_and_optional_fields() -> Resul
     );
     let mut diagnostic = TestOpeo::call(|out| {
         Diagnostic::try_new(
-            DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            DiagnosticCode::ConfigValidationError,
             "rule failed",
             None,
             out,
@@ -201,7 +201,7 @@ fn layout_preserves_codes_labels_paths_provenance_and_optional_fields() -> Resul
         diagnostic,
         TestOpeo::call(|out| {
             Diagnostic::try_new(
-                DiagnosticCode::ALLOCATION_FAILED,
+                DiagnosticCode::AllocationFailed,
                 "allocation failed",
                 None,
                 out,
@@ -243,7 +243,7 @@ fn layout_preserves_codes_labels_paths_provenance_and_optional_fields() -> Resul
             .first()
             .ok_or_else(|| io::Error::other("diagnostic is missing"))?
             .code(),
-        DiagnosticCode::CONFIG_VALIDATION_ERROR
+        DiagnosticCode::ConfigValidationError
     );
     ensure_eq!(render(&[], RenderOptions::default())?, "");
 
@@ -299,7 +299,7 @@ fn public_error_displays_keep_the_generated_message() -> Result<(), Box<dyn Erro
     let translator = Translator::new(Language::English);
     let diagnostic = TestOpeo::call(|out| {
         Diagnostic::try_new(
-            DiagnosticCode::HOST_ADAPTER_INVARIANT_FAILURE,
+            DiagnosticCode::HostAdapterInvariantFailure,
             t! { name: "diagnostic.emergency.host_adapter_invariant_failure", locale: translator },
             None,
             out,
@@ -334,7 +334,7 @@ fn localized_report_translates_builtin_text_and_preserves_custom_text() -> Resul
     );
     let mut diagnostic = TestOpeo::call(|out| {
         Diagnostic::try_new(
-            DiagnosticCode::SCHEMA_SEMANTIC_ERROR,
+            DiagnosticCode::SchemaSemanticError,
             t! {
                 name: "diagnostic.schema.root_missing_entry",
                 locale: Translator::new(Language::English)
@@ -394,7 +394,7 @@ fn localized_report_translates_builtin_text_and_preserves_custom_text() -> Resul
 
     let custom = TestOpeo::call(|out| {
         Diagnostic::try_new(
-            DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            DiagnosticCode::ConfigValidationError,
             "custom assertion: account is not enabled",
             None,
             out,
@@ -417,7 +417,7 @@ fn localized_report_translates_builtin_text_and_preserves_custom_text() -> Resul
 
     let custom_resource = TestOpeo::call(|out| {
         Diagnostic::try_new(
-            DiagnosticCode::SOURCE_BYTES_LIMIT_EXCEEDED,
+            DiagnosticCode::SourceBytesLimitExceeded,
             "custom resource detail",
             None,
             out,
@@ -439,7 +439,7 @@ fn localized_report_translates_builtin_text_and_preserves_custom_text() -> Resul
     ensure!(custom_resource_text.contains("custom resource detail"));
 
     let mut invalid = Diagnostic::failure(
-        DiagnosticCode::CONFIG_VALUE_ERROR,
+        DiagnosticCode::ConfigValueError,
         DiagnosticFailure::Budget(BudgetError::ResourceLimit(ResourceLimit::WorkspaceBytes)),
     );
     invalid.set_primary(Some(span));
@@ -464,7 +464,7 @@ fn localized_report_translates_builtin_text_and_preserves_custom_text() -> Resul
     ));
 
     let emergency = Diagnostic::emergency(
-        DiagnosticCode::SOURCE_BYTES_LIMIT_EXCEEDED,
+        DiagnosticCode::SourceBytesLimitExceeded,
         "resource limit exceeded",
     );
     let localized_emergency = TestOpeo::call(|out| {
@@ -488,7 +488,7 @@ fn localized_report_translates_builtin_text_and_preserves_custom_text() -> Resul
 fn arbitrary_path_names_are_unambiguous_in_both_renderers() -> Result<(), Box<dyn Error>> {
     let mut diagnostic = TestOpeo::call(|out| {
         Diagnostic::try_new(
-            DiagnosticCode::CONFIG_VALIDATION_ERROR,
+            DiagnosticCode::ConfigValidationError,
             "path test",
             None,
             out,
@@ -550,7 +550,7 @@ fn every_dynamic_channel_escapes_controls_and_bidi_without_double_escaping()
             .map_err(|error| io::Error::other(format!("{error:?}")))?,
     );
     let mut diagnostic = TestOpeo::call(|out| {
-        Diagnostic::try_new(DiagnosticCode::CONFIG_VALUE_ERROR, raw, None, out)
+        Diagnostic::try_new(DiagnosticCode::ConfigValueError, raw, None, out)
     })?;
     diagnostic.set_primary(Some(span));
     TestOpeo::call(|out| {
@@ -594,7 +594,7 @@ fn every_dynamic_channel_escapes_controls_and_bidi_without_double_escaping()
             .ok_or_else(|| io::Error::other("invalid Unicode code point"))?
             .to_string();
         let diagnostic = TestOpeo::call(|out| {
-            Diagnostic::try_new(DiagnosticCode::CONFIG_VALUE_ERROR, &message, None, out)
+            Diagnostic::try_new(DiagnosticCode::ConfigValueError, &message, None, out)
         })?;
         let text = render(&[diagnostic], RenderOptions::default())?;
         let character =
@@ -612,7 +612,7 @@ fn every_dynamic_channel_escapes_controls_and_bidi_without_double_escaping()
 #[test]
 fn unavailable_snapshots_do_not_invent_names_or_positions() -> Result<(), Box<dyn Error>> {
     let mut diagnostic = Diagnostic::emergency(
-        DiagnosticCode::HOST_ADAPTER_INVARIANT_FAILURE,
+        DiagnosticCode::HostAdapterInvariantFailure,
         "internal error",
     );
     let span = SourceSpan::new(
@@ -672,7 +672,7 @@ fn exact_output_and_execution_limits_are_atomic_and_leave_business_errors_intact
 -> Result<(), Box<dyn Error>> {
     let message = "Ḁḁ\n".repeat(200);
     let diagnostic = TestOpeo::call(|out| {
-        Diagnostic::try_new(DiagnosticCode::CONFIG_VALUE_ERROR, &message, None, out)
+        Diagnostic::try_new(DiagnosticCode::ConfigValueError, &message, None, out)
     })?;
     let diagnostics = [diagnostic];
     let text = render(&diagnostics, RenderOptions::default())?;
@@ -728,7 +728,7 @@ fn exact_output_and_execution_limits_are_atomic_and_leave_business_errors_intact
     let diagnostic = diagnostics
         .first()
         .ok_or_else(|| io::Error::other("diagnostic is missing"))?;
-    ensure_eq!(diagnostic.code(), DiagnosticCode::CONFIG_VALUE_ERROR);
+    ensure_eq!(diagnostic.code(), DiagnosticCode::ConfigValueError);
     ensure_eq!(
         diagnostic.message().map_err(io::Error::other)?,
         "Ḁḁ\n".repeat(200)
@@ -741,7 +741,7 @@ fn exact_output_and_execution_limits_are_atomic_and_leave_business_errors_intact
 fn localized_rendering_enforces_output_and_work_limits() -> Result<(), Box<dyn Error>> {
     let diagnostic = TestOpeo::call(|out| {
         Diagnostic::try_new(
-            DiagnosticCode::CONFIG_VALUE_ERROR,
+            DiagnosticCode::ConfigValueError,
             "bounded direct write",
             None,
             out,

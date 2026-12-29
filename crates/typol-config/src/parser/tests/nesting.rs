@@ -2,7 +2,7 @@ use super::ParserTestSupport;
 use crate::ConfigLimits;
 use alloc::format;
 use typol_core::DiagnosticCode;
-use typol_test_support::*;
+use typol_test_support::{TestFailure, TestOpeoOutcome, TestResult, test_assert, test_eq};
 
 struct NodeLimitCase {
     schema: &'static str,
@@ -48,7 +48,7 @@ fn omitted_optional_and_map_keys_count_as_nodes() -> TestResult<()> {
         let errors = ParserTestSupport::parse(&schema, case.source, &limits).test_error()?;
         test_eq!(
             ParserTestSupport::codes(&errors),
-            [DiagnosticCode::CONFIG_VALUE_NODES_LIMIT_EXCEEDED.get()]
+            [DiagnosticCode::ConfigValueNodesLimitExceeded.get()]
         )?;
     }
 
@@ -82,7 +82,7 @@ fn nesting_counts_optional_wrappers_and_default_containers() -> TestResult<()> {
         let errors = ParserTestSupport::parse(&schema, case.source, &limits).test_error()?;
         test_eq!(
             ParserTestSupport::codes(&errors),
-            [DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED.get()]
+            [DiagnosticCode::ConfigValueDepthLimitExceeded.get()]
         )?;
     }
 
@@ -99,8 +99,8 @@ fn recovery_scanning_also_obeys_nesting_limit() -> TestResult<()> {
     test_eq!(
         ParserTestSupport::codes(&errors),
         [
-            DiagnosticCode::CONFIG_VALUE_ERROR.get(),
-            DiagnosticCode::CONFIG_PARSE_DEPTH_LIMIT_EXCEEDED.get()
+            DiagnosticCode::ConfigValueError.get(),
+            DiagnosticCode::ConfigParseDepthLimitExceeded.get()
         ]
     )?;
 
@@ -124,7 +124,7 @@ fn enum_default_and_explicit_structure_share_depth_accounting() -> TestResult<()
         let errors = ParserTestSupport::parse(&schema, source, &limits).test_error()?;
         test_eq!(
             ParserTestSupport::codes(&errors),
-            [DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED.get()]
+            [DiagnosticCode::ConfigValueDepthLimitExceeded.get()]
         )?;
     }
 

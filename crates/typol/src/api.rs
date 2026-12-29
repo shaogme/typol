@@ -17,7 +17,7 @@ pub mod binding {
         loading::{BoundRead, BoundSchema, LoadedSchema, TrustedBoundSchema},
         options::{
             BindOptions, BindingLimitError, BindingLimits, ConversionLimitError, ConversionLimits,
-            DefaultConfigOptions, MAX_CONVERSION_DEPTH, WriteOptions,
+            DefaultConfigOptions, WriteOptions,
         },
     };
 }
@@ -41,14 +41,14 @@ pub mod core {
         AllocationError, BudgetError, ChargedString, ChargedVec, ConfigValue, ConfigValueBuilder,
         Diagnostic, DiagnosticCode, DiagnosticContext as ErrorContext, DiagnosticFailure,
         DiagnosticFieldStatus, DiagnosticKind, DiagnosticObjectIdentifier, DiagnosticParameter,
-        DiagnosticParameterValue, DiagnosticStage, ExcerptLimits, ExcerptStatus, ExecutionBudget,
-        ExecutionLimits, LocatedSpan, MAX_DIAGNOSTIC_PARAMETER_NAME_BYTES,
-        MAX_DIAGNOSTIC_PARAMETERS, MAX_RELATED_LOCATIONS, NamedValue, NamedValueEntryView,
-        PathSegment, Read, RegexExecutionBudget, RelatedLocation, RelatedLocationRole,
-        ResourceLimit, SliceSource, SourceCapture, SourceCommitError, SourceExcerptSet,
-        SourceExpectation, SourceId, SourceLocation, SourceReadError, SourceRevision, SourceSpan,
-        SourceWriter, TextLayout, ValueCopyLimits, ValueEntries, ValueEntryView, ValueError,
-        ValueId, ValueKind, ValuePayload, ValuePayloadView, ValueSource, ValueView,
+        DiagnosticParameterValue, DiagnosticParameters, DiagnosticStage, ExcerptLimits,
+        ExcerptStatus, ExecutionBudget, ExecutionLimits, InstancePath, LocatedSpan, NamedValue,
+        NamedValueEntryView, PathSegment, Read, RegexExecutionBudget, RelatedLocation,
+        RelatedLocationRole, ResourceLimit, SliceSource, SourceCapture, SourceCommitError,
+        SourceExcerptSet, SourceExpectation, SourceId, SourceLocation, SourceReadError,
+        SourceRevision, SourceSpan, SourceWriter, TextLayout, ValueCopyLimits, ValueEntries,
+        ValueEntryView, ValueError, ValueId, ValueKind, ValuePayload, ValuePayloadView,
+        ValueSource, ValueView,
     };
 
     pub use crate::loading::SourceNames;

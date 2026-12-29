@@ -4,7 +4,7 @@ mod schema_support;
 use typol_core::{DiagnosticCode, ExecutionBudget, ExecutionLimits, ResourceLimit, SourceId};
 use typol_schema::{SchemaCompileOptions, SchemaLimits, SchemaSource};
 use typol_syntax::{SchemaParseOptions, SchemaParser};
-use typol_test_support::*;
+use typol_test_support::{TestExtract, TestResult, test_verify, test_verify_eq};
 
 struct DuplicateNameCase {
     source: &'static str,
@@ -104,7 +104,7 @@ fn duplicate_names_keep_first_labels_and_declaration_order() -> TestResult {
         test_verify_eq!(errors.diagnostics().len(), 3);
         let mut last_start = 0;
         for diagnostic in errors.diagnostics() {
-            test_verify_eq!(diagnostic.code(), DiagnosticCode::SCHEMA_SEMANTIC_ERROR);
+            test_verify_eq!(diagnostic.code(), DiagnosticCode::SchemaSemanticError);
             test_verify_eq!(diagnostic.message().test_value()?, message);
             let primary = diagnostic.primary().test_value()?.span();
             test_verify!(primary.start() > last_start);
@@ -154,7 +154,7 @@ fn variant_and_payload_duplicates_keep_diagnostic_limit_trigger_order() -> TestR
         "duplicate field name in the same struct"
     );
     let terminal = errors.diagnostics().last().test_value()?;
-    test_verify_eq!(terminal.code(), DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED);
+    test_verify_eq!(terminal.code(), DiagnosticCode::DiagnosticLimitReached);
     test_verify_eq!(
         terminal.primary().test_value()?.span().start(),
         source.rfind("V {").test_value()?

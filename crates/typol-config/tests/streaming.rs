@@ -1,5 +1,3 @@
-use typol_test_support::TestOpeoOutcome;
-
 use std::{cell::Cell, rc::Rc};
 use typol_config::{
     ConfigFailureStage, ConfigParseErrors, ConfigParseOptions, ConfigParseRequest, ConfigParser,
@@ -17,7 +15,10 @@ use typol_schema::{
     SchemaCompileOptions, SchemaCompiler, SchemaResolver, SchemaSource, SourceObserver,
 };
 use typol_semantic::CompiledSchema;
-use typol_test_support::*;
+use typol_test_support::{
+    TestCheck, TestExtract, TestFailure, TestOpeo, TestOpeoOutcome, TestResult, TestSlot,
+    ValueViewInput, test_assert, test_eq,
+};
 
 static SOURCE_RANGE_INVARIANT: DiagnosticContext = diagnostic_context!(
     "typol-config-tests",
@@ -318,9 +319,9 @@ fn environment_is_evaluated_before_the_tail_is_read_and_failed_tail_skips_assert
         test_eq!(
             TestCheck::item(errors.diagnostics(), 0)?.code(),
             if fail_at.is_some() {
-                DiagnosticCode::SOURCE_INPUT_ERROR
+                DiagnosticCode::SourceInputError
             } else {
-                DiagnosticCode::CONFIG_VALIDATION_ERROR
+                DiagnosticCode::ConfigValidationError
             }
         )?;
     }
@@ -356,7 +357,7 @@ fn source_limit_requires_exactly_one_byte_eof_probe() -> TestResult<()> {
         } else {
             test_eq!(
                 TestCheck::item(result.test_error()?.diagnostics(), 0)?.code(),
-                DiagnosticCode::SOURCE_BYTES_LIMIT_EXCEEDED
+                DiagnosticCode::SourceBytesLimitExceeded
             )?;
             test_eq!(source.offset, length + 1)?;
         }
@@ -390,7 +391,7 @@ fn trailing_failures_are_atomic_and_invalid_utf8_has_no_fabricated_location() ->
             .test_error()?;
             test_eq!(
                 TestCheck::item(errors.diagnostics(), 0)?.code(),
-                DiagnosticCode::LEXICAL_ERROR
+                DiagnosticCode::LexicalError
             )?;
             if tail.iter().any(|byte| *byte >= 0x80) {
                 test_assert!(
@@ -436,7 +437,7 @@ fn diagnostic_limit_and_token_limit_stop_reads_and_environment_calls() -> TestRe
     .test_error()?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.code(),
-        DiagnosticCode::CONFIG_VALUE_ERROR
+        DiagnosticCode::ConfigValueError
     )?;
     test_assert!(errors.is_truncated())?;
     test_assert!(source.offset < text.len())?;
@@ -455,7 +456,7 @@ fn diagnostic_limit_and_token_limit_stop_reads_and_environment_calls() -> TestRe
     .test_error()?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.code(),
-        DiagnosticCode::TOKEN_BYTES_LIMIT_EXCEEDED
+        DiagnosticCode::TokenBytesLimitExceeded
     )?;
     test_assert!(source.offset <= 10)?;
 
@@ -531,11 +532,11 @@ fn input_failure_preserves_earlier_diagnostics_and_uses_explicit_stage() -> Test
     test_eq!(errors.diagnostics().len(), 2)?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.code(),
-        DiagnosticCode::CONFIG_VALUE_ERROR
+        DiagnosticCode::ConfigValueError
     )?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 1)?.code(),
-        DiagnosticCode::SOURCE_INPUT_ERROR
+        DiagnosticCode::SourceInputError
     )?;
 
     let mut translated_source = Source::new(text, vec![]);

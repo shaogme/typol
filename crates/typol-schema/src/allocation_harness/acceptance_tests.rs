@@ -11,7 +11,9 @@ use typol_core::{
     BudgetError, ExcerptLimits, ExecutionLimits, RegexExecutionBudget, ResourceLimit,
 };
 use typol_policy::{RegexExecutionLimits, RegexOptions};
-use typol_test_support::*;
+use typol_test_support::{
+    TestExtract, TestOpeo, TestResult, TestValueExt, test_verify, test_verify_eq,
+};
 
 const ACCEPTANCE_KINDS: [&str; 10] = [
     "fields",

@@ -3,7 +3,10 @@ use crate::{ConfigParser, diagnostics::ConfigParseErrors};
 use alloc::{format, string::ToString, vec, vec::Vec};
 use typol_core::{ConfigValue, SliceSource, ValueKind, ValueSource};
 use typol_semantic::CompiledSchema;
-use typol_test_support::*;
+use typol_test_support::{
+    TestCheck, TestExtract, TestFailure, TestOpeoOutcome, TestResult, TestSlot, test_assert,
+    test_eq, test_ne,
+};
 
 fn run(
     schema: &CompiledSchema,

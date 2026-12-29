@@ -4,7 +4,7 @@ use crate::{
     conversion::{Conversion, ConvertedValue, OrderedMap, Sourced},
     descriptor::Typol,
     diagnostics::{CodecErrors, CodecStage},
-    options::{BindOptions, ConversionLimits, MAX_CONVERSION_DEPTH, WriteOptions},
+    options::{BindOptions, ConversionLimits, WriteOptions},
     session::SessionBudget,
     test_support::{TestOpeo, TestOpeoOutcome, TestValues},
 };
@@ -85,7 +85,7 @@ fn allocation_codec<T>(outcome: TestOpeoOutcome<T, CodecErrors>) -> TestResult<O
         TestOpeoOutcome::Value(value) => Ok(Some(value)),
         TestOpeoOutcome::Error(errors)
             if errors.diagnostics().last().is_some_and(|diagnostic| {
-                diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED
+                diagnostic.code() == DiagnosticCode::AllocationFailed
             }) =>
         {
             Ok(None)
@@ -129,9 +129,9 @@ fn conversions_share_budget_and_check_exact_node_depth_and_live_capacity_boundar
         assert_eq!(
             BindingTestSupport::code(encode_error(&binding, &value, &session, limits)?)?,
             if limits.max_nodes() < 4 {
-                DiagnosticCode::TYPE_BINDING_NODES_LIMIT_EXCEEDED.get()
+                DiagnosticCode::TypeBindingNodesLimitExceeded.get()
             } else {
-                DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED.get()
+                DiagnosticCode::TypeBindingDepthLimitExceeded.get()
             }
         );
         assert_eq!(session.execution().workspace_bytes(), initial);
@@ -156,7 +156,7 @@ fn conversions_share_budget_and_check_exact_node_depth_and_live_capacity_boundar
             (false, TestOpeoOutcome::Error(errors)) => {
                 assert_eq!(
                     BindingTestSupport::code(errors)?,
-                    DiagnosticCode::WORKSPACE_BYTES_LIMIT_EXCEEDED.get()
+                    DiagnosticCode::WorkspaceBytesLimitExceeded.get()
                 )
             }
             (true, TestOpeoOutcome::Error(errors)) => {
@@ -199,7 +199,7 @@ fn conversions_share_budget_and_check_exact_node_depth_and_live_capacity_boundar
             &session,
             ConversionLimits::new(4, 2).test_value()?,
         )?)?,
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED.get()
+        DiagnosticCode::ExecutionStepsLimitExceeded.get()
     );
     Ok(())
 }
@@ -261,7 +261,7 @@ fn decoded_strings_preserve_unicode_and_exact_text_budget() -> TestResult {
             .diagnostics()
             .last()
             .map(|diagnostic| diagnostic.code()),
-        Some(DiagnosticCode::CONFIG_TEXT_BYTES_LIMIT_EXCEEDED)
+        Some(DiagnosticCode::ConfigTextBytesLimitExceeded)
     );
     assert_eq!(short_session.execution().constructed_text_bytes(), 0);
     Ok(())
@@ -427,14 +427,15 @@ fn sourced_values_obey_conversion_node_limits() -> TestResult {
         )
     })?;
     let session = BindingTestSupport::codec_session()?;
-    let limits = ConversionLimits::new(2, MAX_CONVERSION_DEPTH).test_value()?;
+    let limits =
+        ConversionLimits::new(2, ConversionLimits::maximum_supported_depth()).test_value()?;
     let errors = decode_error(&binding, &value, &session, limits)?;
     assert_eq!(
         errors
             .diagnostics()
             .last()
             .map(|diagnostic| diagnostic.code()),
-        Some(DiagnosticCode::TYPE_BINDING_NODES_LIMIT_EXCEEDED)
+        Some(DiagnosticCode::TypeBindingNodesLimitExceeded)
     );
     Ok(())
 }
@@ -461,7 +462,7 @@ fn sourced_environment_text_is_checked_before_copying() -> TestResult {
             .diagnostics()
             .last()
             .map(|diagnostic| diagnostic.code()),
-        Some(DiagnosticCode::CONFIG_TEXT_BYTES_LIMIT_EXCEEDED)
+        Some(DiagnosticCode::ConfigTextBytesLimitExceeded)
     );
     assert_eq!(session.execution().constructed_text_bytes(), 0);
 

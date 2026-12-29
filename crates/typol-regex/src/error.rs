@@ -221,9 +221,9 @@ impl RegexCompileError {
 
     pub const fn diagnostic_code(&self) -> DiagnosticCode {
         match self {
-            Self::Syntax(_) => DiagnosticCode::REGEX_SYNTAX_ERROR,
+            Self::Syntax(_) => DiagnosticCode::RegexSyntaxError,
             Self::ResourceLimit(limit) => limit.diagnostic_code(),
-            Self::AllocationFailed => DiagnosticCode::ALLOCATION_FAILED,
+            Self::AllocationFailed => DiagnosticCode::AllocationFailed,
             Self::CapacityExceeded(capacity) => capacity.diagnostic_code(),
             Self::Internal { error, .. } => error.diagnostic_code(),
         }
@@ -266,7 +266,7 @@ impl RegexScratchError {
     pub const fn diagnostic_code(&self) -> DiagnosticCode {
         match self {
             Self::ResourceLimit(limit) => limit.diagnostic_code(),
-            Self::AllocationFailed => DiagnosticCode::ALLOCATION_FAILED,
+            Self::AllocationFailed => DiagnosticCode::AllocationFailed,
             Self::CapacityExceeded(capacity) => capacity.diagnostic_code(),
             Self::Internal { error, .. } => error.diagnostic_code(),
         }
@@ -336,7 +336,7 @@ impl RegexMatchError {
     pub const fn diagnostic_code(&self) -> DiagnosticCode {
         match self {
             Self::ResourceLimit(limit) => limit.diagnostic_code(),
-            Self::AllocationFailed => DiagnosticCode::ALLOCATION_FAILED,
+            Self::AllocationFailed => DiagnosticCode::AllocationFailed,
             Self::CapacityExceeded(capacity) => capacity.diagnostic_code(),
             Self::Internal { error, .. } => error.diagnostic_code(),
         }

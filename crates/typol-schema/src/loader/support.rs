@@ -121,7 +121,7 @@ impl LoaderSupport {
             }
             SourceObserverError::HostFailure => {
                 let mut diagnostic = diagnostics.make(
-                    DiagnosticCode::SCHEMA_RESOLVER_ERROR,
+                    DiagnosticCode::SchemaResolverError,
                     "host could not register schema source",
                     Some(span),
                 );
@@ -173,7 +173,7 @@ impl LoaderSupport {
                     schema_context!("resolver-callback", "resolve-callback-failed")
                 };
                 let mut diagnostic = diagnostics.make(
-                    DiagnosticCode::SCHEMA_RESOLVER_ERROR,
+                    DiagnosticCode::SchemaResolverError,
                     "host could not provide the imported schema file",
                     Some(span),
                 );

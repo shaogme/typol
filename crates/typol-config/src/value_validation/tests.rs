@@ -16,7 +16,10 @@ use typol_schema::{
     SchemaResolver, SchemaSource,
 };
 use typol_semantic::CompiledSchema;
-use typol_test_support::*;
+use typol_test_support::{
+    FieldValue, MapEntry, Payload, TestCheck, TestExtract, TestFailure, TestOpeo, TestOpeoOutcome,
+    TestResult, TestSlot, ValueFactory, test_assert, test_eq,
+};
 
 static ENVIRONMENT_TEST_INVARIANT: DiagnosticContext = diagnostic_context!(
     "typol-config-tests",
@@ -291,7 +294,7 @@ fn optional_environment_references_reject_different_fallbacks() -> TestResult<()
         errors
             .diagnostics()
             .iter()
-            .any(|diagnostic| { diagnostic.code() == DiagnosticCode::CONFIG_VALUE_ERROR })
+            .any(|diagnostic| { diagnostic.code() == DiagnosticCode::ConfigValueError })
     )?;
 
     Ok(())
@@ -341,7 +344,7 @@ fn arbitrary_shapes_are_value_errors_without_config_positions() -> TestResult<()
         let errors = test.run(&schema, &value).test_error()?;
         test_eq!(
             TestCheck::item(errors.diagnostics(), 0)?.code(),
-            DiagnosticCode::CONFIG_VALUE_ERROR
+            DiagnosticCode::ConfigValueError
         )?;
         test_assert!(errors.config_source_id().is_none())?;
         for error in errors.diagnostics() {
@@ -460,7 +463,7 @@ fn children_fail_before_parent_collection_rules_and_assertions() -> TestResult<(
     test_eq!(errors.diagnostics().len(), 1)?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.code(),
-        DiagnosticCode::CONFIG_VALIDATION_ERROR
+        DiagnosticCode::ConfigValidationError
     )?;
 
     Ok(())
@@ -532,13 +535,13 @@ fn shared_budget_and_diagnostic_terminal_slots_are_preserved() -> TestResult<()>
         if limit <= 1 {
             test_eq!(
                 TestCheck::item(errors.diagnostics(), 0)?.code(),
-                DiagnosticCode::CONFIG_VALIDATION_ERROR
+                DiagnosticCode::ConfigValidationError
             )?;
             test_assert!(format!("{errors}").contains("subsequent errors were not collected"))?;
         } else {
             test_eq!(
                 errors.diagnostics().last().test_value()?.code(),
-                DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED
+                DiagnosticCode::DiagnosticLimitReached
             )?;
         }
         test_assert!(errors.is_truncated())?;
@@ -551,7 +554,7 @@ fn shared_budget_and_diagnostic_terminal_slots_are_preserved() -> TestResult<()>
         .test_error()?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.code(),
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED
+        DiagnosticCode::ExecutionStepsLimitExceeded
     )?;
 
     Ok(())
@@ -804,7 +807,7 @@ fn secret_element_struct_assertions_hide_messages_before_path_copy() -> TestResu
         .test_error()?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.code(),
-        DiagnosticCode::REGEX_SCRATCH_STATES_LIMIT_EXCEEDED
+        DiagnosticCode::RegexScratchStatesLimitExceeded
     )?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?

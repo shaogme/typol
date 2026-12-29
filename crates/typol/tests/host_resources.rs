@@ -176,7 +176,7 @@ fn allocation_code(errors: &TypolError) -> bool {
     errors
         .diagnostics()
         .iter()
-        .any(|d| d.code() == DiagnosticCode::ALLOCATION_FAILED)
+        .any(|d| d.code() == DiagnosticCode::AllocationFailed)
         || errors
             .host_error()
             .is_some_and(|e| e.kind() == HostErrorKind::AllocationFailed)
@@ -187,10 +187,10 @@ fn injected_error_code<T>(outcome: TestOpeoOutcome<T, TypolError>) -> Option<Dia
     match outcome {
         TestOpeoOutcome::Value(_) => None,
         TestOpeoOutcome::Error(errors) if allocation_code(&errors) => {
-            Some(DiagnosticCode::ALLOCATION_FAILED)
+            Some(DiagnosticCode::AllocationFailed)
         }
         TestOpeoOutcome::Error(errors) => Some(errors.diagnostics().first().map_or(
-            DiagnosticCode::DIAGNOSTIC_COLLECTION_INVARIANT_FAILURE,
+            DiagnosticCode::DiagnosticCollectionInvariantFailure,
             |diagnostic| diagnostic.code(),
         )),
     }
@@ -220,7 +220,7 @@ fn atomic(mut run: impl FnMut() -> TestOpeoOutcome<(), TypolError>) -> TestResul
             let state = scope.state();
             drop(scope);
             assert!(
-                error_code.is_none_or(|code| code == DiagnosticCode::ALLOCATION_FAILED),
+                error_code.is_none_or(|code| code == DiagnosticCode::AllocationFailed),
                 "allocation point {index}, persistent={persistent}, diagnostic code={error_code:?}"
             );
             assert_eq!(
@@ -290,7 +290,7 @@ fn loading_allocation_failures_preserve_errors_and_release_payloads() -> TestRes
             let binding_retained = errors
                 .diagnostics()
                 .iter()
-                .any(|d| d.code() == DiagnosticCode::TYPE_BINDING_ERROR);
+                .any(|d| d.code() == DiagnosticCode::TypeBindingError);
             drop(errors);
             let state = scope.state();
             drop(scope);
@@ -348,7 +348,7 @@ fn loading_allocation_failures_preserve_errors_and_release_payloads() -> TestRes
                 drop(scope);
                 assert_eq!(
                     error_code,
-                    Some(DiagnosticCode::ALLOCATION_FAILED),
+                    Some(DiagnosticCode::AllocationFailed),
                     "config setup allocation point {index}, persistent={persistent}"
                 );
                 assert_eq!(state.live, 0);

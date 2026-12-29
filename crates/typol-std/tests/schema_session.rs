@@ -345,7 +345,7 @@ fn mismatched_resolver_observer_and_root_do_no_further_work() -> Result<(), Box<
         .ok_or_else(|| io::Error::other("expected operation to fail"))?;
     ensure_eq!(
         first_code(errors.diagnostics())?,
-        DiagnosticCode::SCHEMA_CONTEXT_MISMATCH
+        DiagnosticCode::SchemaContextMismatch
     );
     ensure_eq!(second_context.usage().steps, 0);
     ensure_eq!(first_context.usage(), before);
@@ -378,7 +378,7 @@ fn mismatched_resolver_is_terminal_before_the_next_import() -> Result<(), Box<dy
     ensure_eq!(errors.diagnostics().len(), 1);
     ensure_eq!(
         first_code(errors.diagnostics())?,
-        DiagnosticCode::SCHEMA_RESOLVER_ERROR
+        DiagnosticCode::SchemaResolverError
     );
     ensure_eq!(context.usage().steps, 0);
 
@@ -576,7 +576,7 @@ fn high_level_snapshots_follow_temporary_cleanup_on_success_and_failure()
         .err()
         .ok_or_else(|| io::Error::other("expected operation to fail"))?;
     ensure!(
-        matches!(errors.failure(), FileSchemaCompileFailure::Compilation(error) if error.diagnostics().first().is_some_and(|diagnostic| diagnostic.code() == DiagnosticCode::SCHEMA_SEMANTIC_ERROR))
+        matches!(errors.failure(), FileSchemaCompileFailure::Compilation(error) if error.diagnostics().first().is_some_and(|diagnostic| diagnostic.code() == DiagnosticCode::SchemaSemanticError))
     );
     let wrapped_diagnostics = errors
         .diagnostics()

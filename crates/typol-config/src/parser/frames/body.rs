@@ -251,7 +251,7 @@ impl<'schema> Body<'schema> {
                     LiteralParser::context_diagnostic(
                         ContextDiagnosticRequest {
                             context,
-                            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                            code: DiagnosticCode::ConfigValueError,
                             message: t! {
                                 name: "diagnostic.config.none_requires_option",
                                 locale: context.session.translator(),

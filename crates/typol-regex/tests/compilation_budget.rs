@@ -56,7 +56,7 @@ fn generic_workspace_capacity_is_classified_by_regex_phase() {
     ));
     assert_eq!(
         compile_error.diagnostic_code(),
-        DiagnosticCode::REGEX_COMPILATION_CAPACITY_EXCEEDED
+        DiagnosticCode::RegexCompilationCapacityExceeded
     );
 
     let scratch_error = RegexScratchError::from(BudgetError::CapacityExceeded(
@@ -64,7 +64,7 @@ fn generic_workspace_capacity_is_classified_by_regex_phase() {
     ));
     assert_eq!(
         scratch_error.diagnostic_code(),
-        DiagnosticCode::REGEX_EXECUTION_CAPACITY_EXCEEDED
+        DiagnosticCode::RegexExecutionCapacityExceeded
     );
 }
 

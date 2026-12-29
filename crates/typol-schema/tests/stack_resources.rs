@@ -14,7 +14,7 @@ use typol_schema::{
     opeo::{OResult, Out},
 };
 use typol_semantic::{CompiledSchema, SchemaAccessError};
-use typol_test_support::*;
+use typol_test_support::{TestExtract, TestFailure, TestResult, test_verify};
 
 fn access<T>(
     operation: impl for<'slot> FnOnce(Out<'slot, 'slot, SchemaAccessError>) -> OResult<'slot, T>,
@@ -127,7 +127,7 @@ fn compile_nested_unique_failure(depth: usize, limits: SchemaLimits) -> TestResu
         errors
             .diagnostics()
             .iter()
-            .all(|error| error.code() == DiagnosticCode::SCHEMA_SEMANTIC_ERROR)
+            .all(|error| error.code() == DiagnosticCode::SchemaSemanticError)
     );
     drop(errors);
     Ok(())

@@ -52,7 +52,7 @@ fn allocation_codec<T>(outcome: TestOpeoOutcome<T, CodecErrors>) -> TestResult {
         }
         TestOpeoOutcome::Error(errors)
             if errors.diagnostics().last().is_some_and(|diagnostic| {
-                diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED
+                diagnostic.code() == DiagnosticCode::AllocationFailed
             }) =>
         {
             Ok(())
@@ -314,7 +314,7 @@ fn wide_name_lookup_succeeds_with_defaults_and_preserves_shared_step_boundary() 
     })?;
     assert_eq!(
         errors.diagnostics().last().test_value()?.code(),
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED
+        DiagnosticCode::ExecutionStepsLimitExceeded
     );
     Ok(())
 }

@@ -35,7 +35,7 @@ impl BudgetError {
     pub const fn diagnostic_code(self) -> DiagnosticCode {
         match self {
             Self::ResourceLimit(limit) => limit.diagnostic_code(),
-            Self::Allocation => DiagnosticCode::ALLOCATION_FAILED,
+            Self::Allocation => DiagnosticCode::AllocationFailed,
             Self::CapacityExceeded(capacity) => capacity.diagnostic_code(),
             Self::Internal(error) => error.diagnostic_code(),
         }

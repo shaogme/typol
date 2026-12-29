@@ -42,7 +42,7 @@ impl RecoveryParser {
                     || !parser.trusted
                     || !matches!(
                         diagnostic.code(),
-                        DiagnosticCode::SCHEMA_SYNTAX_ERROR | DiagnosticCode::LEXICAL_ERROR
+                        DiagnosticCode::SchemaSyntaxError | DiagnosticCode::LexicalError
                     )
                 {
                     return Err(out.reborrow().fail(diagnostic));
@@ -318,7 +318,7 @@ mod tests {
         };
         test_assert_eq!(
             recovery_error.code(),
-            DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED
+            DiagnosticCode::ExecutionStepsLimitExceeded
         );
         call(&mut errors, |out| {
             ParserControl::push_diagnostic(&mut parser, recovery_error, out)
@@ -330,7 +330,7 @@ mod tests {
         test_assert_eq!(errors.diagnostics().len(), 1);
         test_assert_eq!(
             errors.diagnostics().first().test_value()?.code(),
-            DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED
+            DiagnosticCode::ExecutionStepsLimitExceeded
         );
 
         Ok(())

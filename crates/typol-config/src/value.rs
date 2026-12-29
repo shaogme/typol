@@ -195,13 +195,13 @@ impl ValueFactory {
 
     pub(crate) const fn failure_code_for_kind(kind: ValueErrorKind) -> DiagnosticCode {
         match kind {
-            ValueErrorKind::EnvironmentReferenceRequired => DiagnosticCode::CONFIG_VALUE_ERROR,
+            ValueErrorKind::EnvironmentReferenceRequired => DiagnosticCode::ConfigValueError,
             ValueErrorKind::ResourceLimit(limit) => limit.diagnostic_code(),
-            ValueErrorKind::AllocationFailed => DiagnosticCode::ALLOCATION_FAILED,
+            ValueErrorKind::AllocationFailed => DiagnosticCode::AllocationFailed,
             ValueErrorKind::CapacityExceeded(capacity) => capacity.diagnostic_code(),
             ValueErrorKind::Internal(error) => error.diagnostic_code(),
             ValueErrorKind::DuplicateMapKey | ValueErrorKind::DuplicateFieldName => {
-                DiagnosticCode::CONFIG_VALUE_ERROR
+                DiagnosticCode::ConfigValueError
             }
         }
     }
@@ -702,29 +702,29 @@ mod test {
                 error: ValueError::from(BudgetError::ResourceLimit(
                     ResourceLimit::ConfigValueNodes,
                 )),
-                code: DiagnosticCode::CONFIG_VALUE_NODES_LIMIT_EXCEEDED,
+                code: DiagnosticCode::ConfigValueNodesLimitExceeded,
                 context: None,
             },
             ValueFailureCase {
                 error: ValueError::from(BudgetError::Allocation),
-                code: DiagnosticCode::ALLOCATION_FAILED,
+                code: DiagnosticCode::AllocationFailed,
                 context: None,
             },
             ValueFailureCase {
                 error: ValueError::from(BudgetError::CapacityExceeded(
                     CapacityExceeded::ConfigValue,
                 )),
-                code: DiagnosticCode::CONFIG_VALUE_CAPACITY_EXCEEDED,
+                code: DiagnosticCode::ConfigValueCapacityExceeded,
                 context: None,
             },
             ValueFailureCase {
                 error: duplicate_map_error,
-                code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                code: DiagnosticCode::ConfigValueError,
                 context: duplicate_map_context,
             },
             ValueFailureCase {
                 error: duplicate_structure_error,
-                code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                code: DiagnosticCode::ConfigValueError,
                 context: duplicate_structure_context,
             },
         ];

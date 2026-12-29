@@ -423,7 +423,7 @@ fn real_host_secret_sources_and_faults_are_safe() -> TestResult {
                 errors
                     .diagnostics()
                     .iter()
-                    .any(|d| d.code() == DiagnosticCode::CONFIG_VALUE_ERROR)
+                    .any(|d| d.code() == DiagnosticCode::ConfigValueError)
             );
         }
     }
@@ -459,7 +459,7 @@ fn real_host_secret_sources_and_faults_are_safe() -> TestResult {
             .test_expect("decode errors should include diagnostics")?
             .code()
             .get(),
-        DiagnosticCode::LEXICAL_ERROR.get()
+        DiagnosticCode::LexicalError.get()
     );
     safe_errors(&errors)?;
 
@@ -508,7 +508,7 @@ fn real_host_secret_sources_and_faults_are_safe() -> TestResult {
             .first()
             .test_expect("invalid UTF-8 in the schema should produce a lexical diagnostic")?
             .code(),
-        DiagnosticCode::LEXICAL_ERROR
+        DiagnosticCode::LexicalError
     );
     safe_errors(&errors)?;
     let errors =

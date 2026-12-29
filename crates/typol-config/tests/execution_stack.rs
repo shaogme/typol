@@ -23,7 +23,9 @@ use typol_semantic::{
     ComparisonOptions, CompiledSchema, SchemaComparison, SchemaEvaluator as Evaluator,
     SchemaValue as EvalValue,
 };
-use typol_test_support::*;
+use typol_test_support::{
+    TestExpect, TestExtract, TestFailure, TestOpeo, TestResult, TestSlot, test_assert, test_eq,
+};
 
 static ENVIRONMENT_TEST_INVARIANT: DiagnosticContext = diagnostic_context!(
     "typol-config-tests",

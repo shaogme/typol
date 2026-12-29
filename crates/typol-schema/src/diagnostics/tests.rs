@@ -5,7 +5,7 @@ use crate::{
 use typol_core::{ExecutionBudget, ExecutionLimits, ResourceLimit, SourceId, SourceSpan, Span};
 use typol_i18n::{Language, Translator};
 use typol_syntax::AstAccessError;
-use typol_test_support::*;
+use typol_test_support::{TestExtract, TestResult, TestValueExt, test_verify, test_verify_eq};
 
 fn span(operations: &mut TestOperation, start: usize, end: usize) -> TestResult<SourceSpan> {
     let span = operations

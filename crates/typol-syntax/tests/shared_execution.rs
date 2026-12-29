@@ -111,7 +111,7 @@ fn zero_steps_rejects_even_an_empty_source_without_retained_storage() -> TestRes
     .test_error()?;
     test_assert_eq!(
         errors.diagnostics().next_back().test_value()?.code(),
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED
+        DiagnosticCode::ExecutionStepsLimitExceeded
     );
     test_assert!(budget.exhausted());
     drop(errors);
@@ -160,7 +160,7 @@ fn multiple_sources_share_steps_and_keep_the_first_tree_charged() -> TestResult 
     .test_error()?;
     test_assert_eq!(
         errors.diagnostics().next_back().test_value()?.code(),
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED
+        DiagnosticCode::ExecutionStepsLimitExceeded
     );
     test_assert!(budget.steps() > one);
     drop(errors);
@@ -301,7 +301,7 @@ fn parser_work_can_exhaust_a_budget_that_is_sufficient_for_lexing() -> TestResul
     .test_error()?;
     test_assert_eq!(
         errors.diagnostics().next_back().test_value()?.code(),
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED
+        DiagnosticCode::ExecutionStepsLimitExceeded
     );
 
     Ok(())
@@ -326,11 +326,11 @@ fn recovery_preserves_previous_errors_and_appends_a_resource_terminal() -> TestR
         let diagnostics = errors.diagnostics();
         if diagnostics.len() >= 2
             && diagnostics.iter().next_back().test_value()?.code()
-                == DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED
+                == DiagnosticCode::ExecutionStepsLimitExceeded
         {
             test_assert_eq!(
                 diagnostics.first().test_value()?.code(),
-                DiagnosticCode::LEXICAL_ERROR
+                DiagnosticCode::LexicalError
             );
             found = true;
         }

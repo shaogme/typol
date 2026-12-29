@@ -13,7 +13,9 @@ use typol_schema::{
     SchemaCompileOptions, SchemaCompiler, SchemaResolver, SchemaSource, SourceObserver,
 };
 use typol_semantic::CompiledSchema;
-use typol_test_support::*;
+use typol_test_support::{
+    TestExtract, TestFailure, TestOpeo, TestResult, TestSlot, test_assert, test_eq, test_ne,
+};
 
 fn require_opeo<T, E>(
     errors: &mut TestSlot<E>,
@@ -78,7 +80,7 @@ fn capture_excerpt(request: ExcerptCapture<'_>) {
         capture.invalidate();
     }
     capture.end_input();
-    let mut diagnostic = Diagnostic::emergency(DiagnosticCode::CONFIG_SYNTAX_ERROR, "syntax error");
+    let mut diagnostic = Diagnostic::emergency(DiagnosticCode::ConfigSyntaxError, "syntax error");
     diagnostic.set_located_primary(Some(LocatedSpan::new(span, Some(location))));
     capture.finish(excerpts, &[diagnostic]);
 }
@@ -248,7 +250,7 @@ fn unicode_crlf_tab_eof_and_tiny_line_limits_remain_valid() -> TestResult {
         }
         test_eq!(
             errors.diagnostics().first().test_value()?.code(),
-            DiagnosticCode::CONFIG_VALIDATION_ERROR
+            DiagnosticCode::ConfigValidationError
         )?;
     }
     let errors = parse(&schema, "{value:", ExcerptLimits::default())?;
@@ -269,7 +271,7 @@ fn zero_and_exhausted_snapshot_limits_preserve_diagnostics() -> TestResult {
         test_assert!(errors.excerpts().records().is_empty())?;
         test_eq!(
             errors.diagnostics().first().test_value()?.code(),
-            DiagnosticCode::CONFIG_VALIDATION_ERROR
+            DiagnosticCode::ConfigValidationError
         )?;
     }
     Ok(())
@@ -608,7 +610,7 @@ fn missing_window_candidates_and_diagnostic_limit_keep_original_errors() -> Test
     .test_error()?;
     test_eq!(
         errors.diagnostics().last().test_value()?.code(),
-        DiagnosticCode::CONFIG_VALIDATION_ERROR
+        DiagnosticCode::ConfigValidationError
     )?;
     test_assert!(errors.is_truncated())?;
     Ok(())

@@ -172,7 +172,7 @@ fn verify_result(
             )?;
             for diagnostic in errors.diagnostics() {
                 require(
-                    diagnostic.code() == DiagnosticCode::CONFIG_VALIDATION_ERROR,
+                    diagnostic.code() == DiagnosticCode::ConfigValidationError,
                     "workload returned a non-validation diagnostic",
                 )?;
             }
@@ -207,8 +207,8 @@ fn minimum(
                 Some(diagnostic)
                     if diagnostic.code()
                         == match quota {
-                            Quota::Steps => DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED,
-                            Quota::Workspace => DiagnosticCode::WORKSPACE_BYTES_LIMIT_EXCEEDED,
+                            Quota::Steps => DiagnosticCode::ExecutionStepsLimitExceeded,
+                            Quota::Workspace => DiagnosticCode::WorkspaceBytesLimitExceeded,
                         } =>
                 {
                     true

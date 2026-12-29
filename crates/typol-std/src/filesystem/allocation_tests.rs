@@ -518,7 +518,7 @@ fn core_initialization_and_root_copy_failures_do_not_invent_source_names()
             outcome.failure_missing,
             "observer failure was not latched after allocation failure"
         );
-        ensure_eq!(outcome.code, Some(DiagnosticCode::ALLOCATION_FAILED));
+        ensure_eq!(outcome.code, Some(DiagnosticCode::AllocationFailed));
         ensure_eq!(calls.get(), 0);
         ensure_eq!(state.live_bytes, 0);
     }
@@ -762,7 +762,7 @@ fn file_entry_initialization_oom_precedes_native_io() -> Result<(), Box<dyn Erro
                 .err()
                 .ok_or_else(|| IoError::other("expected file entry initialization to fail"))?;
             ensure!(
-                matches!(error.failure(), FileSchemaCompileFailure::Compilation(error) if error.diagnostics().first().is_some_and(|diagnostic| diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED))
+                matches!(error.failure(), FileSchemaCompileFailure::Compilation(error) if error.diagnostics().first().is_some_and(|diagnostic| diagnostic.code() == DiagnosticCode::AllocationFailed))
             );
             ensure!(error.names().is_none());
             let usage = error.usage();

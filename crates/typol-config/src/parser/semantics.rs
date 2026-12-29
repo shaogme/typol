@@ -251,7 +251,7 @@ impl SemanticParser {
                     LiteralParser::context_diagnostic(
                         ContextDiagnosticRequest {
                             context,
-                            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                            code: DiagnosticCode::ConfigValueError,
                             message: t! {
                                 name: "diagnostic.environment.expression_invalid",
                                 locale: context.session.translator(),
@@ -303,7 +303,7 @@ impl SemanticParser {
                     LiteralParser::context_diagnostic(
                         ContextDiagnosticRequest {
                             context,
-                            code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                            code: DiagnosticCode::ConfigValueError,
                             message: t! {
                                 name: "diagnostic.environment.expression_invalid",
                                 locale: context.session.translator(),
@@ -324,7 +324,7 @@ impl SemanticParser {
             context,
             ExpectedSymbol {
                 expected: Symbol::LeftParen,
-                code: DiagnosticCode::CONFIG_SYNTAX_ERROR,
+                code: DiagnosticCode::ConfigSyntaxError,
                 message: t! {
                     name: "diagnostic.config.expected_environment_open_parenthesis",
                     locale: context.session.translator(),
@@ -419,7 +419,7 @@ impl SemanticParser {
             context,
             ExpectedSymbol {
                 expected: Symbol::RightParen,
-                code: DiagnosticCode::CONFIG_SYNTAX_ERROR,
+                code: DiagnosticCode::ConfigSyntaxError,
                 message: t! {
                     name: "diagnostic.config.expected_environment_close_parenthesis",
                     locale: context.session.translator(),

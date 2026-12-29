@@ -163,27 +163,27 @@ fn descriptor_node_depth_name_and_length_boundaries_are_checked() -> TestResult 
     assert_eq!(TestOpeo::value(|out| ctx.name("four", out))?.text(), "four");
     assert_code(
         TestOpeo::error(|out| scalar(&mut ctx, 0, out))?,
-        DiagnosticCode::TYPE_BINDING_NODES_LIMIT_EXCEEDED.get(),
+        DiagnosticCode::TypeBindingNodesLimitExceeded.get(),
     )?;
     let other_session = session()?;
     let ctx = context(BindingLimits::new(1, 0, 0, 4).test_value()?, &other_session)?;
     assert_code(
         TestOpeo::error(|out| ctx.name("fives", out))?,
-        DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED.get(),
+        DiagnosticCode::StringBytesLimitExceeded.get(),
     )?;
     assert!(!ctx.session().execution().exhausted());
     let other_session = session()?;
     let mut ctx = context(BindingLimits::new(1, 0, 0, 4).test_value()?, &other_session)?;
     assert_code(
         TestOpeo::error(|out| provider().resolve(&mut ctx, 1, out))?,
-        DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED.get(),
+        DiagnosticCode::TypeBindingDepthLimitExceeded.get(),
     )?;
     let other_session = session()?;
     let mut ctx = context(BindingLimits::new(0, 0, 0, 0).test_value()?, &other_session)?;
     assert_eq!(TestOpeo::value(|out| ctx.name("", out))?.text(), "");
     assert_code(
         TestOpeo::error(|out| scalar(&mut ctx, 0, out))?,
-        DiagnosticCode::TYPE_BINDING_NODES_LIMIT_EXCEEDED.get(),
+        DiagnosticCode::TypeBindingNodesLimitExceeded.get(),
     )?;
     assert_eq!(
         TestOpeo::value(|out| {
@@ -217,7 +217,7 @@ fn descriptor_members_preserve_slots_owner_and_workspace_limits() -> TestResult 
     assert_eq!(members.as_slice(), &[descriptor, descriptor]);
     assert_code(
         TestOpeo::error(|out| second.members(&[descriptor], out))?,
-        DiagnosticCode::TYPE_BINDING_INVARIANT_FAILURE.get(),
+        DiagnosticCode::TypeBindingInvariantFailure.get(),
     )?;
     let session = TestOpeo::value(|out| {
         SessionBudget::new(
@@ -233,7 +233,7 @@ fn descriptor_members_preserve_slots_owner_and_workspace_limits() -> TestResult 
     let descriptor = TestOpeo::value(|out| scalar(&mut limited, 0, out))?;
     assert_code(
         TestOpeo::error(|out| limited.members(&[descriptor; 128], out))?,
-        DiagnosticCode::WORKSPACE_BYTES_LIMIT_EXCEEDED.get(),
+        DiagnosticCode::WorkspaceBytesLimitExceeded.get(),
     )?;
     Ok(())
 }
@@ -281,7 +281,7 @@ fn descriptor_providers_are_lazy_and_preserve_actual_type_identity() -> TestResu
     let wrong = DescriptorProvider::new::<u16>(scalar);
     assert_code(
         TestOpeo::error(|out| wrong.resolve(&mut ctx, 0, out))?,
-        DiagnosticCode::TYPE_BINDING_INVARIANT_FAILURE.get(),
+        DiagnosticCode::TypeBindingInvariantFailure.get(),
     )?;
     Ok(())
 }
@@ -295,7 +295,7 @@ fn arena_handles_and_member_storage_cannot_cross_contexts() -> TestResult {
     let descriptor = TestOpeo::value(|out| scalar(&mut first, 0, out))?;
     assert_code(
         TestOpeo::error(|out| second.get(descriptor, out))?,
-        DiagnosticCode::TYPE_BINDING_INVARIANT_FAILURE.get(),
+        DiagnosticCode::TypeBindingInvariantFailure.get(),
     )?;
     let name = TestOpeo::value(|out| first.name("field", out))?;
     assert_code(
@@ -309,7 +309,7 @@ fn arena_handles_and_member_storage_cannot_cross_contexts() -> TestResult {
                 out,
             )
         })?,
-        DiagnosticCode::TYPE_BINDING_INVARIANT_FAILURE.get(),
+        DiagnosticCode::TypeBindingInvariantFailure.get(),
     )?;
     let name = TestOpeo::value(|out| second.name("field", out))?;
     let field = TestOpeo::value(|out| {
@@ -357,7 +357,7 @@ fn arena_handles_and_member_storage_cannot_cross_contexts() -> TestResult {
                 out,
             )
         })?,
-        DiagnosticCode::TYPE_BINDING_INVARIANT_FAILURE.get(),
+        DiagnosticCode::TypeBindingInvariantFailure.get(),
     )?;
     for shape in [
         VariantShape::Unit,
@@ -481,7 +481,7 @@ fn conversion_children_share_node_counts_and_restore_parent_depth_on_failure() -
     let mut ctx = ConversionContext::new(&call, &mut nodes);
     assert_code(
         codec_error(|out| ctx.node(out))?,
-        DiagnosticCode::TYPE_BINDING_NODES_LIMIT_EXCEEDED.get(),
+        DiagnosticCode::TypeBindingNodesLimitExceeded.get(),
     )?;
     let call = session()?;
     let mut nodes = ConversionContext::counters(ConversionLimits::new(1, 0).test_value()?);
@@ -497,7 +497,7 @@ fn conversion_children_share_node_counts_and_restore_parent_depth_on_failure() -
                 out,
             )
         })?,
-        DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED.get(),
+        DiagnosticCode::TypeBindingDepthLimitExceeded.get(),
     )?;
     let call = session()?;
     let mut nodes = ConversionContext::counters(ConversionLimits::new(3, 1).test_value()?);
@@ -512,7 +512,7 @@ fn conversion_children_share_node_counts_and_restore_parent_depth_on_failure() -
                 out,
             )
         })?,
-        DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED.get(),
+        DiagnosticCode::TypeBindingDepthLimitExceeded.get(),
     )?;
     let call = session()?;
     let mut nodes = NodeBudget::new(3, 1);
@@ -538,7 +538,7 @@ fn conversion_children_share_node_counts_and_restore_parent_depth_on_failure() -
     codec_value(|out| ctx.node(out))?;
     assert_code(
         codec_error(|out| ctx.node(out))?,
-        DiagnosticCode::TYPE_BINDING_NODES_LIMIT_EXCEEDED.get(),
+        DiagnosticCode::TypeBindingNodesLimitExceeded.get(),
     )?;
     assert_eq!(nodes.nodes(), 3);
     Ok(())
@@ -605,7 +605,7 @@ fn diagnostic_limits_preserve_nonempty_terminal_and_real_failure_codes() -> Test
     let call = session()?;
     assert_code(
         budget_value(|out| ErrorBuffer::new(CodecStage::Binding, 0, &call, out))?.finish(),
-        DiagnosticCode::DIAGNOSTIC_COLLECTION_INVARIANT_FAILURE.get(),
+        DiagnosticCode::DiagnosticCollectionInvariantFailure.get(),
     )?;
     let options = ConfigValidationOptions::new(
         ExcerptLimits::default(),
@@ -629,7 +629,7 @@ fn diagnostic_limits_preserve_nonempty_terminal_and_real_failure_codes() -> Test
     assert!(!buffer.push(Failure::Encoding));
     assert_code(
         buffer.finish(),
-        DiagnosticCode::CONFIG_TEXT_BYTES_LIMIT_EXCEEDED.get(),
+        DiagnosticCode::ConfigTextBytesLimitExceeded.get(),
     )?;
     Ok(())
 }

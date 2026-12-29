@@ -168,7 +168,7 @@ fn pretty_whitespace_counts_toward_output_and_failure_returns_no_fragment() -> T
                 assert!(!succeeds);
                 assert_eq!(
                     BindingTestSupport::code(errors)?,
-                    DiagnosticCode::CONFIG_FORMAT_OUTPUT_BYTES_LIMIT_EXCEEDED.get()
+                    DiagnosticCode::ConfigFormatOutputBytesLimitExceeded.get()
                 );
             }
         }

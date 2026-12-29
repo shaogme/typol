@@ -136,7 +136,7 @@ fn allocation_result<T>(outcome: TestOpeoOutcome<T, CodecErrors>) -> TestResult 
         }
         TestOpeoOutcome::Error(errors)
             if errors.diagnostics().last().is_some_and(|diagnostic| {
-                diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED
+                diagnostic.code() == DiagnosticCode::AllocationFailed
             }) =>
         {
             Ok(())
@@ -154,9 +154,9 @@ fn validation_result<T>(outcome: TestOpeoOutcome<T, CodecErrors>) -> TestResult 
         )),
         TestOpeoOutcome::Error(errors)
             if errors.diagnostics().first().is_some_and(|diagnostic| {
-                diagnostic.code() == DiagnosticCode::CONFIG_VALIDATION_ERROR
+                diagnostic.code() == DiagnosticCode::ConfigValidationError
             }) || errors.diagnostics().last().is_some_and(|diagnostic| {
-                diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED
+                diagnostic.code() == DiagnosticCode::AllocationFailed
             }) =>
         {
             Ok(())

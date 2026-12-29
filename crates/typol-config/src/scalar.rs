@@ -314,7 +314,7 @@ impl Scalar {
     ) -> OResult<'slot, Diagnostic> {
         let Some(budget) = budget else {
             return Ok(Self::environment_error(
-                DiagnosticCode::CONFIG_VALUE_ERROR,
+                DiagnosticCode::ConfigValueError,
                 DiagnosticMessage::from(
                     t! { name: "diagnostic.environment.value_invalid", locale: translator },
                 ),
@@ -324,7 +324,7 @@ impl Scalar {
         };
         let mut diagnostic = match budget_errors.try_call(|budget_out| {
             Diagnostic::try_new(
-                DiagnosticCode::CONFIG_VALUE_ERROR,
+                DiagnosticCode::ConfigValueError,
                 DiagnosticMessage::from(
                     t! { name: "diagnostic.environment.value_invalid", locale: translator },
                 ),
@@ -362,7 +362,9 @@ impl Scalar {
 #[cfg(test)]
 mod tests {
     use crate::{diagnostics::DiagnosticFactory, scalar::Scalar};
-    use typol_test_support::*;
+    use typol_test_support::{
+        TestExtract, TestOpeoOutcome, TestResult, TestSlot, test_assert, test_eq,
+    };
 
     use alloc::{format, string::String};
     use typol_core::{
@@ -416,7 +418,7 @@ mod tests {
             ] {
                 test_eq!(
                     calls.convert(text, builtin).test_error()?.code(),
-                    DiagnosticCode::CONFIG_VALUE_ERROR
+                    DiagnosticCode::ConfigValueError
                 )?;
             }
         }

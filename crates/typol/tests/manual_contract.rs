@@ -269,7 +269,7 @@ fn handwritten_conversion_cannot_forge_validation_or_default_provenance() -> Tes
             .first()
             .test_expect("validation diagnostics should be preserved")?
             .code(),
-        DiagnosticCode::CONFIG_VALIDATION_ERROR
+        DiagnosticCode::ConfigValidationError
     );
     assert_eq!(
         errors

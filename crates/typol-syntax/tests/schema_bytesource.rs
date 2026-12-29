@@ -305,7 +305,7 @@ fn source_limit_read_failure_and_invalid_utf8_never_return_an_ast() -> TestResul
     let error = parse_bytes(&mut oversized, &limited, 67_108_864)?.test_error()?;
     let diagnostics = error.diagnostics();
     let first = diagnostics.first().test_value()?;
-    test_assert_eq!(first.code(), DiagnosticCode::SOURCE_BYTES_LIMIT_EXCEEDED);
+    test_assert_eq!(first.code(), DiagnosticCode::SourceBytesLimitExceeded);
     test_assert_eq!(
         first.primary().test_value()?.span().start(),
         source.len() - 1
@@ -320,7 +320,7 @@ fn source_limit_read_failure_and_invalid_utf8_never_return_an_ast() -> TestResul
     let error = parse_bytes(&mut failing, &limited, 67_108_864)?.test_error()?;
     let diagnostics = error.diagnostics();
     let first = diagnostics.first().test_value()?;
-    test_assert_eq!(first.code(), DiagnosticCode::SOURCE_INPUT_ERROR);
+    test_assert_eq!(first.code(), DiagnosticCode::SourceInputError);
     test_assert_eq!(first.primary().test_value()?.span().start(), 7);
 
     let invalid = b"entry struct Root {}\xff";
@@ -332,7 +332,7 @@ fn source_limit_read_failure_and_invalid_utf8_never_return_an_ast() -> TestResul
     let error = parse_bytes(&mut invalid_reader, &limited, 67_108_864)?.test_error()?;
     let diagnostics = error.diagnostics();
     let first = diagnostics.first().test_value()?;
-    test_assert_eq!(first.code(), DiagnosticCode::LEXICAL_ERROR);
+    test_assert_eq!(first.code(), DiagnosticCode::LexicalError);
     test_assert_eq!(
         first.primary().test_value()?.span().start(),
         invalid.len() - 1
@@ -353,7 +353,7 @@ fn low_execution_budget_terminates_recovery_for_known_and_unknown_length_inputs(
     test_assert!(
         expected
             .iter()
-            .any(|error| { error.code == DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED })
+            .any(|error| { error.code == DiagnosticCode::ExecutionStepsLimitExceeded })
     );
     Ok(())
 }

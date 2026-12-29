@@ -266,7 +266,7 @@ fn regex_budget_initialization_allocation_failure_is_reported_in_regex_usage()
             .ok_or_else(|| io::Error::other("compilation diagnostics are missing"))?
             .first()
             .map(|diagnostic| diagnostic.code()),
-        Some(DiagnosticCode::ALLOCATION_FAILED)
+        Some(DiagnosticCode::AllocationFailed)
     );
     Ok(())
 }

@@ -345,9 +345,9 @@ fn directory_invalid_utf8_and_parse_errors_never_fall_back() -> Result<(), Box<d
                 .iter()
                 .any(|diagnostic| diagnostic.code()
                     == if kind != "directory" {
-                        DiagnosticCode::LEXICAL_ERROR
+                        DiagnosticCode::LexicalError
                     } else {
-                        DiagnosticCode::SCHEMA_RESOLVER_ERROR
+                        DiagnosticCode::SchemaResolverError
                     })
         );
         ensure_eq!(
@@ -430,7 +430,7 @@ fn file_schema_source_is_reopened_without_content_cache() -> Result<(), Box<dyn 
         errors
             .diagnostics()
             .iter()
-            .any(|diagnostic| diagnostic.code() == DiagnosticCode::LEXICAL_ERROR)
+            .any(|diagnostic| diagnostic.code() == DiagnosticCode::LexicalError)
     );
     ensure!(
         matches!(read_root(&mut resolver, &root_path), Err(error) if error.kind() == HostErrorKind::InvalidRequest)

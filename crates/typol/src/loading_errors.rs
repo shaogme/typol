@@ -282,7 +282,7 @@ impl StdTypolError {
 
     fn payload_storage_failure(stage: TypolStage, translator: Translator) -> Self {
         let mut diagnostic = Diagnostic::translated_emergency(
-            DiagnosticCode::DIAGNOSTIC_PAYLOAD_CAPACITY_EXCEEDED,
+            DiagnosticCode::DiagnosticPayloadCapacityExceeded,
             t! {
                 name: "diagnostic.emergency.diagnostic_payload_capacity_exceeded",
                 locale: translator,
@@ -701,7 +701,7 @@ mod tests {
             assert_eq!(errors.diagnostics().len(), 1);
             assert_eq!(
                 diagnostic.code(),
-                DiagnosticCode::DIAGNOSTIC_PAYLOAD_CAPACITY_EXCEEDED
+                DiagnosticCode::DiagnosticPayloadCapacityExceeded
             );
             assert_eq!(context.subsystem(), "typol");
             assert_eq!(context.stage(), "error-storage");
@@ -736,7 +736,7 @@ mod tests {
             .test_expect("loading errors should preserve schema context")?;
 
         assert_eq!(errors.stage(), TypolStage::SchemaCompile);
-        assert_eq!(diagnostic.code(), DiagnosticCode::BUDGET_INVARIANT_FAILURE);
+        assert_eq!(diagnostic.code(), DiagnosticCode::BudgetInvariantFailure);
         assert_eq!(context.subsystem(), "typol-schema");
         assert_eq!(context.stage(), "schema-initialization");
         assert_eq!(context.failure_point(), "test-invariant");

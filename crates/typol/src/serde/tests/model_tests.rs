@@ -1,4 +1,4 @@
-use super::support::{Identifier, Model, NoConsume, SerdeTestSupport as Support};
+use super::support::{Identifier, NoConsume, SerdeTestModel, SerdeTestSupport as Support};
 use crate::{
     TestAssertions, options::ConversionLimits, serde::Model as OpeoModel, test_support::TestOpeo,
     test_support::TestValues,
@@ -129,7 +129,7 @@ fn node_depth_and_shared_step_limits_are_exact() -> TestResult {
     let call = Support::session()?;
     let value = [1u8, 2].to_vec();
     assert!(
-        Model::encode(
+        SerdeTestModel::encode(
             Support::ty(&schema)?,
             &value,
             &call,
@@ -139,7 +139,7 @@ fn node_depth_and_shared_step_limits_are_exact() -> TestResult {
     );
     assert_eq!(
         Support::code(
-            Model::encode(
+            SerdeTestModel::encode(
                 Support::ty(&schema)?,
                 &value,
                 &call,
@@ -148,11 +148,11 @@ fn node_depth_and_shared_step_limits_are_exact() -> TestResult {
             .err()
             .test_value()?
         )?,
-        DiagnosticCode::TYPE_BINDING_NODES_LIMIT_EXCEEDED.get()
+        DiagnosticCode::TypeBindingNodesLimitExceeded.get()
     );
     assert_eq!(
         Support::code(
-            Model::encode(
+            SerdeTestModel::encode(
                 Support::ty(&schema)?,
                 &value,
                 &call,
@@ -161,11 +161,11 @@ fn node_depth_and_shared_step_limits_are_exact() -> TestResult {
             .err()
             .test_value()?
         )?,
-        DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED.get()
+        DiagnosticCode::TypeBindingDepthLimitExceeded.get()
     );
     let call = Support::new_session(ExecutionLimits::new(18, 4096), 4096, 4096)?;
     assert!(
-        Model::encode(
+        SerdeTestModel::encode(
             Support::ty(&schema)?,
             &1u8,
             &call,
@@ -175,7 +175,7 @@ fn node_depth_and_shared_step_limits_are_exact() -> TestResult {
     );
     let schema = Support::compile("entry struct Root { value: u8, }")?;
     for index in 0..5 {
-        if let Err(error) = Model::encode(
+        if let Err(error) = SerdeTestModel::encode(
             Support::ty(&schema)?,
             &1u8,
             &call,
@@ -191,7 +191,7 @@ fn node_depth_and_shared_step_limits_are_exact() -> TestResult {
     }
     assert_eq!(
         Support::code(
-            Model::encode(
+            SerdeTestModel::encode(
                 Support::ty(&schema)?,
                 &1u8,
                 &call,
@@ -200,7 +200,7 @@ fn node_depth_and_shared_step_limits_are_exact() -> TestResult {
             .err()
             .test_value()?
         )?,
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED.get()
+        DiagnosticCode::ExecutionStepsLimitExceeded.get()
     );
 
     Ok(())

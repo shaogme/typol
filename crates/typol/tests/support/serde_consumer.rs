@@ -349,7 +349,7 @@ fn defaults_and_output_limits() {
     assert_eq!(
         invoke_error(|out| binding.serialize_serde_to_string(&value, WriteOptions::default(), out))
             .diagnostics().first().map(|diagnostic| diagnostic.code()),
-        Some(DiagnosticCode::RUST_CONVERSION_ERROR)
+        Some(DiagnosticCode::RustConversionError)
     );
 }
 
@@ -400,7 +400,7 @@ fn reject_custom<const MODE: u8>() {
     assert_eq!(errors.stage(), CodecStage::Conversion);
     assert_eq!(
         errors.diagnostics().first().map(|diagnostic| diagnostic.code()),
-        Some(DiagnosticCode::RUST_CONVERSION_ERROR)
+        Some(DiagnosticCode::RustConversionError)
     );
     let expected = if MODE == 0 {
         "serde-user-custom-rejection"
@@ -427,7 +427,7 @@ fn reject_custom<const MODE: u8>() {
     assert_eq!(errors.stage(), CodecStage::Conversion);
     assert_eq!(
         errors.diagnostics().first().map(|diagnostic| diagnostic.code()),
-        Some(DiagnosticCode::RUST_CONVERSION_ERROR)
+        Some(DiagnosticCode::RustConversionError)
     );
     assert_serde_failure_point(
         &errors,
@@ -478,7 +478,7 @@ fn shared_budget_and_snapshots() {
     assert_eq!(errors.stage(), CodecStage::Conversion);
     assert_eq!(
         errors.diagnostics().first().map(|diagnostic| diagnostic.code()),
-        Some(DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED)
+        Some(DiagnosticCode::ExecutionStepsLimitExceeded)
     );
     let errors: CodecErrors = invoke_error(|out| {
         binding.serialize_serde_to_string(&Scalar { value: 1 }, WriteOptions::default(), out)
@@ -654,7 +654,7 @@ fn loaded_serde() {
     );
     assert_eq!(
         errors.diagnostics().first().map(|diagnostic| diagnostic.code()),
-        Some(DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED)
+        Some(DiagnosticCode::ExecutionStepsLimitExceeded)
     );
 }
 

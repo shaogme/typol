@@ -8,7 +8,9 @@ use std::{
     vec::Vec,
 };
 use typol_i18n::{Language, Translator};
-use typol_test_support::*;
+use typol_test_support::{
+    OwnedReadSource, TestExtract, TestFailure, TestResult, test_verify, test_verify_eq,
+};
 
 use typol_core::{
     DiagnosticCode, ExecutionBudget, ExecutionLimits, ResourceLimit, SliceSource, SourceId,
@@ -503,7 +505,7 @@ fn invalid_preferred_import_does_not_fall_back() -> TestResult {
     let errors = resolver
         .compile("pkg/root.tschem", root, &SchemaLimits::default())
         .test_error()?;
-    test_verify!(diagnostic_codes(&errors).contains(&DiagnosticCode::SCHEMA_SYNTAX_ERROR.get()));
+    test_verify!(diagnostic_codes(&errors).contains(&DiagnosticCode::SchemaSyntaxError.get()));
     test_verify_eq!(resolver.selected, ["pkg/common.tschem"]);
 
     Ok(())
@@ -513,18 +515,18 @@ fn invalid_preferred_import_does_not_fall_back() -> TestResult {
 fn resolver_errors_have_stable_diagnostic_codes_and_hide_host_errors() -> TestResult {
     let root = "extern mod missing;\nentry struct Root {}";
     for (failure, expected_code) in [
-        (None, DiagnosticCode::SCHEMA_SEMANTIC_ERROR.get()),
+        (None, DiagnosticCode::SchemaSemanticError.get()),
         (
             Some(ResolverError::ResourceLimit(ResourceLimit::SourceBytes)),
             ResourceLimit::SourceBytes.diagnostic_code().get(),
         ),
         (
             Some(ResolverError::AllocationFailed),
-            DiagnosticCode::ALLOCATION_FAILED.get(),
+            DiagnosticCode::AllocationFailed.get(),
         ),
         (
             Some(ResolverError::HostFailure),
-            DiagnosticCode::SCHEMA_RESOLVER_ERROR.get(),
+            DiagnosticCode::SchemaResolverError.get(),
         ),
     ] {
         let mut resolver = MemoryResolver::new();
@@ -552,7 +554,7 @@ fn repeated_source_identity_and_import_cycles_are_rejected() -> TestResult {
         .test_error()?;
     test_verify_eq!(
         diagnostic_codes(&duplicate_errors),
-        [DiagnosticCode::SCHEMA_SEMANTIC_ERROR.get()]
+        [DiagnosticCode::SchemaSemanticError.get()]
     );
     test_verify_eq!(duplicate_resolver.requests.len(), 2);
     test_verify_eq!(
@@ -574,7 +576,7 @@ fn repeated_source_identity_and_import_cycles_are_rejected() -> TestResult {
         .test_error()?;
     test_verify_eq!(
         diagnostic_codes(&cycle_errors),
-        [DiagnosticCode::SCHEMA_SEMANTIC_ERROR.get()]
+        [DiagnosticCode::SchemaSemanticError.get()]
     );
 
     Ok(())
@@ -669,7 +671,7 @@ fn diagnostic_limit_reserves_the_last_slot_for_one_summary() -> TestResult {
         .test_error()?;
     test_verify_eq!(
         diagnostic_codes(&errors),
-        [DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED.get()]
+        [DiagnosticCode::DiagnosticLimitReached.get()]
     );
     let diagnostic = &errors.diagnostics().first().test_value()?;
     let span = diagnostic.primary().test_value()?;
@@ -740,7 +742,7 @@ fn checked_array_length_boundary_is_platform_independent() -> TestResult {
         .test_error()?;
     test_verify_eq!(
         diagnostic_codes(&errors),
-        [DiagnosticCode::SCHEMA_SEMANTIC_ERROR.get()]
+        [DiagnosticCode::SchemaSemanticError.get()]
     );
 
     Ok(())
@@ -877,7 +879,7 @@ entry struct Root {
                 }
             };
         test_verify!(
-            diagnostic_codes(&errors).contains(&DiagnosticCode::SCHEMA_SEMANTIC_ERROR.get())
+            diagnostic_codes(&errors).contains(&DiagnosticCode::SchemaSemanticError.get())
         );
     }
 
@@ -892,7 +894,7 @@ entry struct Root {
             return Err(TestFailure::new("nested @env annotation was accepted"));
         }
     };
-    test_verify!(diagnostic_codes(&errors).contains(&DiagnosticCode::SCHEMA_SEMANTIC_ERROR.get()));
+    test_verify!(diagnostic_codes(&errors).contains(&DiagnosticCode::SchemaSemanticError.get()));
     Ok(())
 }
 
@@ -910,7 +912,7 @@ fn invalid_default_and_type_graph_inputs_return_semantic_diagnostics() -> TestRe
             .compile("root.tschem", source, &SchemaLimits::default())
             .test_error()?;
         test_verify!(
-            diagnostic_codes(&errors).contains(&DiagnosticCode::SCHEMA_SEMANTIC_ERROR.get()),
+            diagnostic_codes(&errors).contains(&DiagnosticCode::SchemaSemanticError.get()),
             "input produced no static semantic diagnostics"
         );
         for diagnostic in errors.diagnostics() {
@@ -950,7 +952,7 @@ fn namespaces_annotations_defaults_and_assertions_reject_independent_errors() ->
             return Err(format!("static negative case unexpectedly passed: {source}").into());
         };
         test_verify!(
-            diagnostic_codes(&errors).contains(&DiagnosticCode::SCHEMA_SEMANTIC_ERROR.get()),
+            diagnostic_codes(&errors).contains(&DiagnosticCode::SchemaSemanticError.get()),
             "negative case produced no static semantic diagnostics"
         );
     }
@@ -991,11 +993,11 @@ fn semantic_diagnostics_keep_source_order_across_repeated_compiles() -> TestResu
     test_verify!(first.start < second.start);
     test_verify_eq!(
         first_run.first().test_value()?.code,
-        DiagnosticCode::SCHEMA_SEMANTIC_ERROR.get()
+        DiagnosticCode::SchemaSemanticError.get()
     );
     test_verify_eq!(
         first_run.get(1).test_value()?.code,
-        DiagnosticCode::SCHEMA_SEMANTIC_ERROR.get()
+        DiagnosticCode::SchemaSemanticError.get()
     );
 
     Ok(())
@@ -1051,7 +1053,7 @@ fn host_defaults_reject_invalid_numeric_ipv4_without_dns_fallback() -> TestResul
             errors
                 .diagnostics()
                 .iter()
-                .any(|error| error.code() == DiagnosticCode::SCHEMA_SEMANTIC_ERROR)
+                .any(|error| error.code() == DiagnosticCode::SchemaSemanticError)
         );
     }
     for text in [
@@ -1125,7 +1127,7 @@ fn default_expression_sum_uses_wide_intermediates_and_final_target_range() -> Te
         let InvalidSumCase { ty, values } = case;
         let text = format!("entry struct Root {{ values: [[{ty}]] @all(item.sum() == 0, \"rule\") = [[{values}]], }}");
         let errors = MemoryResolver::new().compile("root", &text, &limits).test_error()?;
-        test_verify!(errors.diagnostics().iter().any(|error| error.code() == DiagnosticCode::SCHEMA_SEMANTIC_ERROR));
+        test_verify!(errors.diagnostics().iter().any(|error| error.code() == DiagnosticCode::SchemaSemanticError));
     }
 
     Ok(())
@@ -1164,7 +1166,7 @@ fn float32_defaults_and_contextual_numbers_round_directly() -> TestResult {
             errors
                 .diagnostics()
                 .iter()
-                .any(|error| { error.code() == DiagnosticCode::SCHEMA_SEMANTIC_ERROR })
+                .any(|error| { error.code() == DiagnosticCode::SchemaSemanticError })
         );
     }
 
@@ -1176,7 +1178,7 @@ fn float32_defaults_and_contextual_numbers_round_directly() -> TestResult {
         errors
             .diagnostics()
             .iter()
-            .any(|error| { error.code() == DiagnosticCode::SCHEMA_SEMANTIC_ERROR })
+            .any(|error| { error.code() == DiagnosticCode::SchemaSemanticError })
     );
 
     Ok(())
@@ -1238,7 +1240,7 @@ fn default_all_and_sum_report_arithmetic_errors_separately_from_constraint_failu
             .test_error()?;
         test_verify_eq!(errors.diagnostics().len(), 1, "{}", case.source);
         let diagnostic = errors.diagnostics().first().test_value()?;
-        test_verify_eq!(diagnostic.code(), DiagnosticCode::SCHEMA_SEMANTIC_ERROR);
+        test_verify_eq!(diagnostic.code(), DiagnosticCode::SchemaSemanticError);
         test_verify_eq!(
             diagnostic.message().test_value()?,
             case.expected_message,
@@ -1307,7 +1309,7 @@ fn duplicate_annotation_bounds_report_both_parameter_locations() -> TestResult {
             .compile("root.tschem", &source, &SchemaLimits::default())
             .test_error()?;
         let diagnostic = &errors.diagnostics().first().test_value()?;
-        test_verify_eq!(diagnostic.code(), DiagnosticCode::SCHEMA_SEMANTIC_ERROR);
+        test_verify_eq!(diagnostic.code(), DiagnosticCode::SchemaSemanticError);
         let earlier = source.find(parameter).test_value()?;
         let later = source.rfind(parameter).test_value()?;
         test_verify_eq!(diagnostic.primary().test_value()?.span().start(), later);
@@ -1461,7 +1463,7 @@ fn resource_terminal_stays_after_later_semantic_error_and_stops_import_requests(
     test_verify_eq!(
         diagnostic_codes(&errors),
         [
-            DiagnosticCode::SCHEMA_SEMANTIC_ERROR.get(),
+            DiagnosticCode::SchemaSemanticError.get(),
             ResourceLimit::RegexCompilationBudget
                 .diagnostic_code()
                 .get(),
@@ -1544,7 +1546,7 @@ fn recoverable_import_errors_preserve_independent_semantic_checks() -> TestResul
         .test_error()?;
     test_verify!(diagnostic_codes(&errors).contains(&4));
     test_verify!(errors.diagnostics().iter().any(|diagnostic| {
-        diagnostic.code() == DiagnosticCode::SCHEMA_SEMANTIC_ERROR
+        diagnostic.code() == DiagnosticCode::SchemaSemanticError
             && diagnostic
                 .primary()
                 .is_some_and(|span| span.source_id().get() == 0)
@@ -1636,7 +1638,7 @@ fn failed_import_slots_do_not_shift_successful_targets_or_repeat_path_errors() -
     let semantic: Vec<_> = errors
         .diagnostics()
         .iter()
-        .filter(|diagnostic| diagnostic.code() == DiagnosticCode::SCHEMA_SEMANTIC_ERROR)
+        .filter(|diagnostic| diagnostic.code() == DiagnosticCode::SchemaSemanticError)
         .collect();
     test_verify_eq!(semantic.len(), 3);
     test_verify_eq!(
@@ -1729,7 +1731,7 @@ fn recursive_and_incomplete_dependencies_skip_defaults_but_check_independent_fie
             errors
                 .diagnostics()
                 .iter()
-                .all(|diagnostic| diagnostic.code() == DiagnosticCode::SCHEMA_SEMANTIC_ERROR)
+                .all(|diagnostic| diagnostic.code() == DiagnosticCode::SchemaSemanticError)
         );
     }
 
@@ -1828,7 +1830,7 @@ fn failed_source_bytes_are_charged_and_fatal_errors_stop_all_later_work() -> Tes
         errors
             .diagnostics()
             .iter()
-            .all(|diagnostic| diagnostic.code() != DiagnosticCode::SCHEMA_SEMANTIC_ERROR)
+            .all(|diagnostic| diagnostic.code() != DiagnosticCode::SchemaSemanticError)
     );
     test_verify_eq!(resolver.requests.get(1).test_value()?.source_byte_limit, 0);
     test_verify_eq!(

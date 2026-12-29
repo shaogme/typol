@@ -405,7 +405,7 @@ impl DefaultDiagnostic {
     ) -> OResult<'slot, Diagnostic> {
         let mut diagnostic = context.budget_access(out.reborrow(), span, sink, |budget_out| {
             Diagnostic::try_new(
-                DiagnosticCode::SCHEMA_SEMANTIC_ERROR,
+                DiagnosticCode::SchemaSemanticError,
                 message,
                 Some(context.execution()),
                 budget_out,
@@ -431,7 +431,7 @@ impl DefaultDiagnostic {
             Ok(message) => message,
             Err(error) => {
                 let mut failure =
-                    Diagnostic::translation_failure(DiagnosticCode::SCHEMA_SEMANTIC_ERROR, error);
+                    Diagnostic::translation_failure(DiagnosticCode::SchemaSemanticError, error);
                 failure.set_primary(Some(input.constraint));
                 input.sink.push(failure);
                 return Err(out.fail(BuildFailure::empty()));
@@ -464,7 +464,7 @@ impl DefaultDiagnostic {
         let mut diagnostic =
             context.budget_access(out.reborrow(), primary, sink, |budget_out| {
                 Diagnostic::try_new(
-                    DiagnosticCode::SCHEMA_SEMANTIC_ERROR,
+                    DiagnosticCode::SchemaSemanticError,
                     t! {
                         name: "diagnostic.schema.default_all_constraint_failed",
                         locale: translator,

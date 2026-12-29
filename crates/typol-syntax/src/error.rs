@@ -54,8 +54,8 @@ enum ErrorStorage {
     },
 }
 
-#[derive(Clone)]
 /// An ordered borrowing iterator over syntax diagnostics.
+#[derive(Clone)]
 pub struct SyntaxDiagnosticIter<'diagnostics> {
     diagnostics: Iter<'diagnostics, Diagnostic>,
     terminal: Option<&'diagnostics Diagnostic>,
@@ -224,15 +224,15 @@ impl DiagnosticSink {
             || diagnostic.code().is_internal_error()
             || matches!(
                 diagnostic.code(),
-                DiagnosticCode::ALLOCATION_FAILED | DiagnosticCode::SOURCE_INPUT_ERROR
+                DiagnosticCode::AllocationFailed | DiagnosticCode::SourceInputError
             );
-        if fatal || diagnostic.code() == DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED {
+        if fatal || diagnostic.code() == DiagnosticCode::DiagnosticLimitReached {
             self.store_terminal(diagnostic, out.reborrow())?;
             self.stopped = true;
             return Ok(());
         } else if self.diagnostics.len() >= self.limit - 1 {
             let terminal = SyntaxDiagnostic::emergency(
-                DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED,
+                DiagnosticCode::DiagnosticLimitReached,
                 t! {
                     name: "diagnostic.emergency.diagnostic_limit_reached",
                     locale: self.translator,
@@ -580,7 +580,7 @@ mod tests {
             Translator::new(Language::English),
         );
 
-        assert_eq!(diagnostic.code(), DiagnosticCode::BUDGET_INVARIANT_FAILURE);
+        assert_eq!(diagnostic.code(), DiagnosticCode::BudgetInvariantFailure);
         assert_eq!(diagnostic.primary(), Some(span));
         assert_eq!(diagnostic.context(), Some(PARSER_BUDGET_CONTEXT));
     }

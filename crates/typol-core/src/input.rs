@@ -251,12 +251,12 @@ impl SourceReadError {
     pub const fn diagnostic_code(self) -> DiagnosticCode {
         match self.kind {
             StoredSourceReadErrorKind::ResourceLimit(limit) => limit.diagnostic_code(),
-            StoredSourceReadErrorKind::AllocationFailed => DiagnosticCode::ALLOCATION_FAILED,
+            StoredSourceReadErrorKind::AllocationFailed => DiagnosticCode::AllocationFailed,
             StoredSourceReadErrorKind::CapacityExceeded(capacity) => capacity.diagnostic_code(),
-            StoredSourceReadErrorKind::HostFailure => DiagnosticCode::SOURCE_INPUT_ERROR,
+            StoredSourceReadErrorKind::HostFailure => DiagnosticCode::SourceInputError,
             StoredSourceReadErrorKind::Internal(tag) => {
                 let Some(error) = InternalError::from_tag(tag, self.context) else {
-                    return DiagnosticCode::SOURCE_INPUT_INVARIANT_FAILURE;
+                    return DiagnosticCode::SourceInputInvariantFailure;
                 };
                 error.diagnostic_code()
             }

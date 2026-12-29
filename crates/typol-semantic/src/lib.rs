@@ -46,7 +46,13 @@ pub use {
     },
     regex::{CompiledRegexConstraint, CompiledRegexConstraints, RegexId},
     text::{TextChecks, TextValidation},
-    views::*,
+    views::{
+        AssertionIter, AssertionList, AssertionView, ClosureView, ConstraintData,
+        ExpressionArgument, ExpressionBindingInfo, ExpressionKind, ExpressionLiteral,
+        ExpressionMethodInfo, ExpressionNodeView, ExpressionView, FieldList, FieldView,
+        RegexCounts, RegexView, TypeKind, TypeView, VariantList, VariantPayloadInfo, VariantView,
+        ViewIter,
+    },
 };
 
 pub use typol_core::{RegexExecutionBudget, SpanLocation};

@@ -73,14 +73,14 @@ impl SourceLocations {
             Some(diagnostic) => (diagnostic.code(), diagnostic.context()),
             None => {
                 diagnostics.append_terminal(schema_internal!(diagnostics.translator(), fallback));
-                (DiagnosticCode::SCHEMA_COMPILATION_INVARIANT_FAILURE, None)
+                (DiagnosticCode::SchemaCompilationInvariantFailure, None)
             }
         };
         let failure = match code {
             code if code.is_resource_limit() => {
                 ResourceLimit::from_diagnostic_code(code).map(LocationFailure::ResourceLimit)
             }
-            DiagnosticCode::ALLOCATION_FAILED => Some(LocationFailure::AllocationFailure),
+            DiagnosticCode::AllocationFailed => Some(LocationFailure::AllocationFailure),
             code if code.is_capacity_exceeded() => Some(LocationFailure::CapacityExceeded),
             code if code.is_internal_error() => Some(location_failure_from_context(context)),
             _ => execution.failure().map(location_failure),
@@ -121,7 +121,7 @@ impl SourceLocations {
                 let diagnostic = Self::diagnostic(error, fallback, diagnostics.translator());
                 let reason = match diagnostic.code() {
                     code if code.is_resource_limit() => diagnostic_failure(&diagnostic),
-                    DiagnosticCode::ALLOCATION_FAILED => LocationFailure::AllocationFailure,
+                    DiagnosticCode::AllocationFailed => LocationFailure::AllocationFailure,
                     code if code.is_capacity_exceeded() || code.is_internal_error() => {
                         diagnostic_failure(&diagnostic)
                     }
@@ -275,7 +275,7 @@ fn diagnostic_failure(diagnostic: &Diagnostic) -> LocationFailure {
             LocationFailure::InternalError,
             LocationFailure::ResourceLimit,
         ),
-        DiagnosticCode::ALLOCATION_FAILED => LocationFailure::AllocationFailure,
+        DiagnosticCode::AllocationFailed => LocationFailure::AllocationFailure,
         code if code.is_capacity_exceeded() => LocationFailure::CapacityExceeded,
         code if code.is_internal_error() => location_failure_from_context(diagnostic.context()),
         _ => LocationFailure::InternalError,

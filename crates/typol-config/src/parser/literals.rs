@@ -63,10 +63,10 @@ impl ValueConstructionFailure {
     const fn code(self) -> DiagnosticCode {
         match self {
             Self::ResourceLimit(limit) => limit.diagnostic_code(),
-            Self::Allocation => DiagnosticCode::ALLOCATION_FAILED,
+            Self::Allocation => DiagnosticCode::AllocationFailed,
             Self::CapacityExceeded(capacity) => capacity.diagnostic_code(),
             Self::Internal(error) => error.diagnostic_code(),
-            Self::Invalid(_) => DiagnosticCode::CONFIG_VALUE_ERROR,
+            Self::Invalid(_) => DiagnosticCode::ConfigValueError,
         }
     }
 
@@ -95,11 +95,9 @@ enum ScalarFailureKind {
 impl ScalarFailureKind {
     const fn code(self) -> DiagnosticCode {
         match self {
-            Self::ExpectedValue | Self::NegativeWithoutNumber => {
-                DiagnosticCode::CONFIG_SYNTAX_ERROR
-            }
+            Self::ExpectedValue | Self::NegativeWithoutNumber => DiagnosticCode::ConfigSyntaxError,
             Self::TypeMismatch | Self::IntegerOutOfRange | Self::FloatOutOfRange => {
-                DiagnosticCode::CONFIG_VALUE_ERROR
+                DiagnosticCode::ConfigValueError
             }
             Self::StringTokenPayloadMissing => {
                 InternalError::ConfigParserInvariantFailure(PARSER_SCALAR_TOKEN_PAYLOAD)
@@ -109,7 +107,7 @@ impl ScalarFailureKind {
                 InternalError::ConfigParserInvariantFailure(PARSER_SCALAR_INTEGER_TYPE)
                     .diagnostic_code()
             }
-            Self::StringLimitExceeded => DiagnosticCode::STRING_BYTES_LIMIT_EXCEEDED,
+            Self::StringLimitExceeded => DiagnosticCode::StringBytesLimitExceeded,
             Self::ValueConstruction { failure } => failure.code(),
         }
     }
@@ -255,9 +253,9 @@ impl Syntax {
         };
         if kind != TokenKind::Symbol(expected) {
             let code = if Self::is_value_start(kind, raw_text) {
-                DiagnosticCode::CONFIG_VALUE_ERROR
+                DiagnosticCode::ConfigValueError
             } else {
-                DiagnosticCode::CONFIG_SYNTAX_ERROR
+                DiagnosticCode::ConfigSyntaxError
             };
             let diagnostic = ParserControl::diagnostic_call(
                 &context.diagnostic_errors,
@@ -266,7 +264,7 @@ impl Syntax {
                         ContextDiagnosticRequest {
                             context,
                             code,
-                            message: if code == DiagnosticCode::CONFIG_VALUE_ERROR {
+                            message: if code == DiagnosticCode::ConfigValueError {
                                 value_message
                             } else {
                                 syntax_message
@@ -593,7 +591,7 @@ impl LiteralParser {
         failure: ScalarFailure,
         mut out: Out<'slot, '_, ParseFailure>,
     ) -> OResult<'slot, ParsedValue> {
-        if failure.kind.code() == DiagnosticCode::ALLOCATION_FAILED {
+        if failure.kind.code() == DiagnosticCode::AllocationFailed {
             let mut diagnostic = DiagnosticFactory::allocation_diagnostic(
                 Some(failure.span),
                 None,
@@ -663,7 +661,7 @@ impl LiteralParser {
             },
         };
         let value_source =
-            (code != DiagnosticCode::CONFIG_SYNTAX_ERROR).then_some(context.value_source);
+            (code != DiagnosticCode::ConfigSyntaxError).then_some(context.value_source);
         let diagnostic = ParserControl::diagnostic_call(
             &context.diagnostic_errors,
             |diagnostic_out| {

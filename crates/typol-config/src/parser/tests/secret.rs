@@ -15,7 +15,10 @@ use typol_schema::{
     SchemaResolver, SchemaSource,
 };
 use typol_semantic::{CompiledSchema, SchemaAccessError, TypeKind};
-use typol_test_support::*;
+use typol_test_support::{
+    OwnedReadSource, TestCheck, TestExtract, TestFailure, TestOpeoOutcome, TestResult, TestSlot,
+    test_assert, test_eq, test_ne,
+};
 
 struct HiddenValueCase {
     source: &'static str,
@@ -289,7 +292,7 @@ fn default_secret_subtrees_keep_schema_locations_and_mixed_assertion_source() ->
     assert_hidden(&errors, &[1])?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.code(),
-        DiagnosticCode::CONFIG_VALIDATION_ERROR
+        DiagnosticCode::ConfigValidationError
     )?;
     test_eq!(
         TestCheck::item(errors.diagnostics(), 0)?.value_source(),
@@ -405,13 +408,13 @@ fn secret_errors_share_budget_and_fatal_paths_are_safe() -> TestResult<()> {
         if budget <= 1 {
             test_eq!(
                 errors.last().test_value()?.code(),
-                DiagnosticCode::CONFIG_VALUE_ERROR
+                DiagnosticCode::ConfigValueError
             )?;
             test_assert!(errors.is_truncated())?;
         } else if budget == 2 {
             test_eq!(
                 errors.last().test_value()?.code(),
-                DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED
+                DiagnosticCode::DiagnosticLimitReached
             )?;
             test_assert!(errors.is_truncated())?;
         } else {
@@ -429,7 +432,7 @@ fn secret_errors_share_budget_and_fatal_paths_are_safe() -> TestResult<()> {
     .test_error()?;
     test_eq!(
         errors.last().test_value()?.code(),
-        DiagnosticCode::CONFIG_VALUE_NODES_LIMIT_EXCEEDED
+        DiagnosticCode::ConfigValueNodesLimitExceeded
     )?;
     test_eq!(
         errors.last().test_value()?.message().test_value()?,

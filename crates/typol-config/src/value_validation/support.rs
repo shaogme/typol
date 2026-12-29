@@ -80,7 +80,7 @@ impl TreeSupport {
         let Some(depth) = context.nesting_depth.checked_add(1) else {
             return Err(out.fail(DiagnosticFactory::make_diagnostic(
                 DetailedDiagnosticRequest {
-                    code: DiagnosticCode::CONFIG_VALUE_CAPACITY_EXCEEDED,
+                    code: DiagnosticCode::ConfigValueCapacityExceeded,
                     message: CapacityExceeded::ConfigValue
                         .emergency_message(context.resources.translator)
                         .into(),
@@ -107,7 +107,7 @@ impl TreeSupport {
             return Ok(());
         }
         Err(out.fail(DiagnosticFactory::make_diagnostic(DetailedDiagnosticRequest {
-            code: DiagnosticCode::CONFIG_VALUE_DEPTH_LIMIT_EXCEEDED,
+            code: DiagnosticCode::ConfigValueDepthLimitExceeded,
             message: t! { name: "diagnostic.config.value_tree_nesting_limit", locale: context.resources.translator }.into(),
             primary: span,
             path: None,

@@ -4,9 +4,9 @@ use typol_core::{
     DiagnosticContext, DiagnosticFailure, DiagnosticFieldStatus, DiagnosticKind,
     DiagnosticLabelInput, DiagnosticMessage, DiagnosticParameter, DiagnosticParameters,
     DiagnosticStage, ExecutionBudget, ExecutionLimits, InternalError, LocatedSpan, LocationError,
-    LocationErrorKind, MAX_RELATED_LOCATIONS, NamedValue, RelatedLocationRole, ResourceLimit,
-    SourceId, SourceLocation, SourceReadError, SourceReadErrorKind, SourceSpan, Span, SpanLocation,
-    TerminalSlot, ValueError, ValueErrorKind, ValueSource, diagnostic_context,
+    LocationErrorKind, NamedValue, RelatedLocationRole, ResourceLimit, SourceId, SourceLocation,
+    SourceReadError, SourceReadErrorKind, SourceSpan, Span, SpanLocation, TerminalSlot, ValueError,
+    ValueErrorKind, ValueSource, diagnostic_context,
 };
 use typol_i18n::{Language, Translator};
 use typol_opeo_test_support::{TestOpeo, ensure, ensure_eq};
@@ -28,11 +28,11 @@ fn budget_invariant_context_survives_recording_and_diagnostic_conversion()
         .failure()
         .ok_or_else(|| IoError::other("budget did not record the internal error"))?;
     let mut diagnostic =
-        Diagnostic::emergency(DiagnosticCode::BUDGET_INVARIANT_FAILURE, "internal failure");
+        Diagnostic::emergency(DiagnosticCode::BudgetInvariantFailure, "internal failure");
     diagnostic.set_context(error.context());
 
     ensure_eq!(recorded.context(), Some(TEST_CONTEXT));
-    ensure_eq!(diagnostic.code(), DiagnosticCode::BUDGET_INVARIANT_FAILURE);
+    ensure_eq!(diagnostic.code(), DiagnosticCode::BudgetInvariantFailure);
     ensure_eq!(diagnostic.context(), Some(TEST_CONTEXT));
     ensure_eq!(diagnostic.located_primary(), None);
     Ok(())
@@ -51,7 +51,7 @@ fn recorded_capacity_failure_preserves_its_category() -> Result<(), Box<dyn Erro
     ensure_eq!(recorded, error);
     ensure_eq!(
         recorded.diagnostic_code(),
-        DiagnosticCode::HOST_SOURCE_CAPACITY_EXCEEDED
+        DiagnosticCode::HostSourceCapacityExceeded
     );
     Ok(())
 }
@@ -59,11 +59,11 @@ fn recorded_capacity_failure_preserves_its_category() -> Result<(), Box<dyn Erro
 #[test]
 fn regex_compilation_diagnostics_report_the_compilation_stage() {
     let capacity = Diagnostic::emergency(
-        DiagnosticCode::REGEX_COMPILATION_CAPACITY_EXCEEDED,
+        DiagnosticCode::RegexCompilationCapacityExceeded,
         "capacity exceeded",
     );
     let mut invariant = Diagnostic::emergency(
-        DiagnosticCode::REGEX_COMPILATION_INVARIANT_FAILURE,
+        DiagnosticCode::RegexCompilationInvariantFailure,
         "internal failure",
     );
     invariant.set_context(Some(REGEX_COMPILE_CONTEXT));
@@ -87,7 +87,7 @@ fn emergency_diagnostic_keeps_located_primary_without_workspace_growth()
         .ok_or_else(|| IoError::other("line and column must be positive"))?;
     let primary = LocatedSpan::new(source, Some(SpanLocation { start, end }));
     let mut diagnostic =
-        Diagnostic::emergency(DiagnosticCode::BUDGET_INVARIANT_FAILURE, "internal failure");
+        Diagnostic::emergency(DiagnosticCode::BudgetInvariantFailure, "internal failure");
     diagnostic.set_context(Some(TEST_CONTEXT));
     diagnostic.set_located_primary(Some(primary));
     let slot = slot
@@ -121,7 +121,7 @@ fn primary_location_capacity_is_explicit() -> Result<(), Box<dyn Error>> {
     let end = SourceLocation::new(u32::MAX as usize + 1, 2)
         .ok_or_else(|| IoError::other("line and column must be positive"))?;
     let mut diagnostic =
-        Diagnostic::emergency(DiagnosticCode::BUDGET_INVARIANT_FAILURE, "internal failure");
+        Diagnostic::emergency(DiagnosticCode::BudgetInvariantFailure, "internal failure");
     diagnostic.set_located_primary(Some(LocatedSpan::new(
         source,
         Some(SpanLocation { start, end }),
@@ -142,7 +142,7 @@ fn primary_location_capacity_is_explicit() -> Result<(), Box<dyn Error>> {
 #[test]
 fn emergency_diagnostics_expose_stable_kinds_and_nonempty_causes() {
     let mut diagnostic = Diagnostic::emergency(
-        DiagnosticCode::TYPE_BINDING_DEPTH_LIMIT_EXCEEDED,
+        DiagnosticCode::TypeBindingDepthLimitExceeded,
         "limit exceeded",
     );
     diagnostic.set_context(Some(CONVERSION_CONTEXT));
@@ -161,7 +161,7 @@ fn emergency_diagnostics_expose_stable_kinds_and_nonempty_causes() {
 
 #[test]
 fn type_binding_node_limit_has_stable_code_and_stage() {
-    let code = DiagnosticCode::TYPE_BINDING_NODES_LIMIT_EXCEEDED;
+    let code = DiagnosticCode::TypeBindingNodesLimitExceeded;
     let diagnostic = Diagnostic::emergency(code, "limit exceeded");
 
     assert_eq!(ResourceLimit::TypeBindingNodes.diagnostic_code(), code);
@@ -176,8 +176,8 @@ fn type_binding_node_limit_has_stable_code_and_stage() {
 
 #[test]
 fn every_resource_limit_code_has_a_non_internal_stage() -> Result<(), Box<dyn Error>> {
-    for value in DiagnosticCode::SOURCE_BYTES_LIMIT_EXCEEDED.get()
-        ..=DiagnosticCode::TYPE_BINDING_NODES_LIMIT_EXCEEDED.get()
+    for value in DiagnosticCode::SourceBytesLimitExceeded.get()
+        ..=DiagnosticCode::TypeBindingNodesLimitExceeded.get()
     {
         let code = DiagnosticCode::new(value)
             .ok_or_else(|| IoError::other("resource limit code should be nonzero"))?;
@@ -186,11 +186,11 @@ fn every_resource_limit_code_has_a_non_internal_stage() -> Result<(), Box<dyn Er
         ensure!(diagnostic.kind().stage() != DiagnosticStage::Internal);
     }
     let execution = Diagnostic::emergency(
-        DiagnosticCode::EXECUTION_STEPS_LIMIT_EXCEEDED,
+        DiagnosticCode::ExecutionStepsLimitExceeded,
         "limit exceeded",
     );
     let workspace = Diagnostic::emergency(
-        DiagnosticCode::WORKSPACE_BYTES_LIMIT_EXCEEDED,
+        DiagnosticCode::WorkspaceBytesLimitExceeded,
         "limit exceeded",
     );
     ensure_eq!(execution.kind().stage(), DiagnosticStage::ExecutionBudget);
@@ -201,11 +201,11 @@ fn every_resource_limit_code_has_a_non_internal_stage() -> Result<(), Box<dyn Er
 #[test]
 fn emergency_diagnostic_keeps_final_text_without_allocating() {
     let diagnostic =
-        Diagnostic::emergency(DiagnosticCode::CONFIG_VALUE_ERROR, "localized final text");
+        Diagnostic::emergency(DiagnosticCode::ConfigValueError, "localized final text");
 
     assert_eq!(
         diagnostic.kind().id(),
-        DiagnosticCode::CONFIG_VALUE_ERROR.name()
+        DiagnosticCode::ConfigValueError.name()
     );
     assert_eq!(diagnostic.message(), Ok("localized final text"));
 }
@@ -213,7 +213,7 @@ fn emergency_diagnostic_keeps_final_text_without_allocating() {
 #[test]
 fn translation_failures_remain_errors_without_a_text_fallback() {
     let diagnostic = Diagnostic::translation_failure(
-        DiagnosticCode::BUDGET_INVARIANT_FAILURE,
+        DiagnosticCode::BudgetInvariantFailure,
         RenderError::WriteFailed,
     );
 
@@ -234,7 +234,7 @@ fn lexical_diagnostic_kinds_report_the_lexing_stage() {
 fn diagnostic_identity_is_independent_from_its_final_message() -> Result<(), Box<dyn Error>> {
     let mut diagnostic = TestOpeo::call(|out| {
         Diagnostic::try_new(
-            DiagnosticCode::CONFIG_VALUE_ERROR,
+            DiagnosticCode::ConfigValueError,
             DiagnosticMessage::custom("预期得到数组值"),
             None,
             out,
@@ -279,13 +279,13 @@ fn related_location_capacity_exposes_truncation() -> Result<(), Box<dyn Error>> 
     let span = SourceSpan::new(SourceId::new(2), Span::point(3));
     let mut diagnostic = TestOpeo::call(|out| {
         Diagnostic::try_new(
-            DiagnosticCode::CONFIG_VALUE_ERROR,
+            DiagnosticCode::ConfigValueError,
             DiagnosticMessage::custom("expected an array value"),
             None,
             out,
         )
     })?;
-    for _ in 0..=MAX_RELATED_LOCATIONS {
+    for _ in 0..=Diagnostic::max_related_locations() {
         TestOpeo::call(|out| {
             diagnostic.try_add_label_with_text(
                 DiagnosticLabelInput {
@@ -299,7 +299,10 @@ fn related_location_capacity_exposes_truncation() -> Result<(), Box<dyn Error>> 
         })?;
     }
 
-    ensure_eq!(diagnostic.related_locations().len(), MAX_RELATED_LOCATIONS);
+    ensure_eq!(
+        diagnostic.related_locations().len(),
+        Diagnostic::max_related_locations()
+    );
     ensure_eq!(
         diagnostic.related_locations_status(),
         DiagnosticFieldStatus::Available
@@ -313,7 +316,7 @@ fn related_locations_keep_a_semantic_role() -> Result<(), Box<dyn Error>> {
     let span = SourceSpan::new(SourceId::new(1), Span::point(2));
     let mut diagnostic = TestOpeo::call(|out| {
         Diagnostic::try_new(
-            DiagnosticCode::SCHEMA_SEMANTIC_ERROR,
+            DiagnosticCode::SchemaSemanticError,
             DiagnosticMessage::custom("the earlier field is here"),
             None,
             out,

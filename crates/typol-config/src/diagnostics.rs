@@ -67,7 +67,7 @@ impl<'schema> DiagnosticBuffer<'schema> {
             schema,
             diagnostics: ChargedVec::unmetered(),
             terminal: None,
-            limit: limit.clamp(1, ConfigLimits::MAX_DIAGNOSTICS),
+            limit: limit.clamp(1, ConfigLimits::maximum_diagnostic_count()),
             stopped: false,
             truncated: false,
             budget_errors: ErrSlot::new(),
@@ -110,9 +110,9 @@ impl<'schema> DiagnosticBuffer<'schema> {
         if code.is_resource_limit()
             || matches!(
                 code,
-                DiagnosticCode::ALLOCATION_FAILED
-                    | DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED
-                    | DiagnosticCode::SOURCE_INPUT_ERROR
+                DiagnosticCode::AllocationFailed
+                    | DiagnosticCode::DiagnosticLimitReached
+                    | DiagnosticCode::SourceInputError
             )
             || code.is_capacity_exceeded()
             || code.is_internal_error()
@@ -124,7 +124,7 @@ impl<'schema> DiagnosticBuffer<'schema> {
                 return false;
             }
             self.terminal = Some(diagnostic);
-            self.truncated = code == DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED;
+            self.truncated = code == DiagnosticCode::DiagnosticLimitReached;
             self.stopped = true;
             return false;
         }
@@ -145,7 +145,7 @@ impl<'schema> DiagnosticBuffer<'schema> {
                 self.stopped = true;
                 return false;
             }
-            self.truncated = code != DiagnosticCode::LEXICAL_ERROR;
+            self.truncated = code != DiagnosticCode::LexicalError;
             self.stopped = true;
             return false;
         }
@@ -168,7 +168,7 @@ impl<'schema> DiagnosticBuffer<'schema> {
             self.stopped = true;
             return false;
         }
-        self.stopped = code == DiagnosticCode::LEXICAL_ERROR;
+        self.stopped = code == DiagnosticCode::LexicalError;
         if let Err(caught) = self
             .budget_errors
             .try_call(|budget_out| self.diagnostics.try_push(diagnostic, budget_out))
@@ -224,11 +224,11 @@ impl ConfigParseErrors {
             code if code.is_resource_limit() => {
                 SourceReadErrorKind::ResourceLimit(ResourceLimit::from_diagnostic_code(code)?)
             }
-            DiagnosticCode::ALLOCATION_FAILED => SourceReadErrorKind::AllocationFailed,
+            DiagnosticCode::AllocationFailed => SourceReadErrorKind::AllocationFailed,
             code if code.is_capacity_exceeded() => {
                 SourceReadErrorKind::CapacityExceeded(CapacityExceeded::from_diagnostic_code(code)?)
             }
-            DiagnosticCode::SOURCE_INPUT_ERROR => SourceReadErrorKind::HostFailure,
+            DiagnosticCode::SourceInputError => SourceReadErrorKind::HostFailure,
             code if code.is_internal_error() => SourceReadErrorKind::Internal(
                 InternalError::from_diagnostic_code(code, diagnostic.context()?)?,
             ),
@@ -348,7 +348,7 @@ impl ConfigParseErrors {
         if buffer
             .terminal
             .as_ref()
-            .is_some_and(|diagnostic| diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED)
+            .is_some_and(|diagnostic| diagnostic.code() == DiagnosticCode::AllocationFailed)
         {
             return match buffer.terminal.take() {
                 Some(diagnostic) => Self::emergency(diagnostic, source_id, translator),
@@ -728,7 +728,7 @@ impl ConfigParseErrors {
             _ => self
                 .diagnostics()
                 .iter()
-                .any(|diagnostic| diagnostic.code() == DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED),
+                .any(|diagnostic| diagnostic.code() == DiagnosticCode::DiagnosticLimitReached),
         }
     }
 

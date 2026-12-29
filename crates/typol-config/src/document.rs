@@ -597,7 +597,7 @@ fn validation_error_kind(errors: &ConfigParseErrors) -> ConfigEditErrorKind {
     let diagnostics = errors.diagnostics();
     if diagnostics
         .iter()
-        .any(|diagnostic| diagnostic.code() == DiagnosticCode::ALLOCATION_FAILED)
+        .any(|diagnostic| diagnostic.code() == DiagnosticCode::AllocationFailed)
     {
         ConfigEditErrorKind::AllocationFailed
     } else if let Some(limit) = diagnostics

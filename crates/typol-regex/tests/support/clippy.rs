@@ -4,7 +4,7 @@ use typol_core::{BudgetError, ExecutionLimits, RegexExecutionBudget};
 use typol_opeo_test_support::TestSlot;
 use typol_regex::opeo::{OResult, Out};
 
-pub(crate) static TEST_LOCK: Mutex<()> = Mutex::new(());
+static TEST_LOCK: Mutex<()> = Mutex::new(());
 
 #[derive(Debug, Eq, PartialEq)]
 pub(crate) enum Attempt<T, E> {
@@ -13,50 +13,50 @@ pub(crate) enum Attempt<T, E> {
 }
 
 impl<T, E> Attempt<T, E> {
-    pub(crate) fn as_ref(&self) -> Attempt<&T, &E> {
+    fn as_ref(&self) -> Attempt<&T, &E> {
         match self {
             Self::Success(value) => Attempt::Success(value),
             Self::Failure(error) => Attempt::Failure(error),
         }
     }
 
-    pub(crate) fn is_success(&self) -> bool {
+    pub(super) fn is_success(&self) -> bool {
         matches!(self.as_ref(), Attempt::Success(_))
     }
 
-    pub(crate) fn is_failure(&self) -> bool {
+    fn is_failure(&self) -> bool {
         matches!(self, Self::Failure(_))
     }
 
-    pub(crate) fn into_option(self) -> Option<T> {
+    fn into_option(self) -> Option<T> {
         match self {
             Self::Success(value) => Some(value),
             Self::Failure(_) => None,
         }
     }
 
-    pub(crate) fn into_failure(self) -> Option<E> {
+    fn into_failure(self) -> Option<E> {
         match self {
             Self::Success(_) => None,
             Self::Failure(error) => Some(error),
         }
     }
 
-    pub(crate) fn failure_matches(&self, predicate: impl FnOnce(&E) -> bool) -> bool {
+    pub(super) fn failure_matches(&self, predicate: impl FnOnce(&E) -> bool) -> bool {
         match self {
             Self::Success(_) => false,
             Self::Failure(error) => predicate(error),
         }
     }
 
-    pub(crate) fn map_success<U>(self, transform: impl FnOnce(T) -> U) -> Attempt<U, E> {
+    pub(super) fn map_success<U>(self, transform: impl FnOnce(T) -> U) -> Attempt<U, E> {
         match self {
             Self::Success(value) => Attempt::Success(transform(value)),
             Self::Failure(error) => Attempt::Failure(error),
         }
     }
 
-    pub(crate) fn map_failure<F>(self, transform: impl FnOnce(E) -> F) -> Attempt<T, F> {
+    pub(super) fn map_failure<F>(self, transform: impl FnOnce(E) -> F) -> Attempt<T, F> {
         match self {
             Self::Success(value) => Attempt::Success(value),
             Self::Failure(error) => Attempt::Failure(transform(error)),
@@ -67,6 +67,10 @@ impl<T, E> Attempt<T, E> {
 pub(crate) struct Clippy;
 
 impl Clippy {
+    pub(super) fn test_lock() -> &'static Mutex<()> {
+        &TEST_LOCK
+    }
+
     pub(crate) fn attempt<T, E>(
         errors: &mut TestSlot<E>,
         operation: impl for<'slot> FnOnce(Out<'slot, 'slot, E>) -> OResult<'slot, T>,
@@ -96,7 +100,7 @@ impl Clippy {
         attempt.into_option()
     }
 
-    pub(crate) fn failure_opeo<T, E>(attempt: Attempt<T, E>, message: &str) -> Option<E> {
+    pub(super) fn failure_opeo<T, E>(attempt: Attempt<T, E>, message: &str) -> Option<E> {
         assert!(attempt.is_failure(), "{message}");
         attempt.into_failure()
     }
@@ -104,11 +108,13 @@ impl Clippy {
 
 #[cfg(test)]
 mod tests {
-    use super::{Attempt, Clippy, PoisonError, TEST_LOCK};
+    use super::{Attempt, Clippy, PoisonError};
 
     #[test]
     fn attempt_helpers_preserve_success_and_failure_values() {
-        let _test_guard = TEST_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+        let _test_guard = Clippy::test_lock()
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
         let success = Attempt::<usize, &str>::Success(4);
         assert!(success.is_success());
         assert_eq!(success.as_ref(), Attempt::Success(&4));

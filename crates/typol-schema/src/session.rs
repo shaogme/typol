@@ -114,14 +114,14 @@ impl CompileSession {
         if let Some(failure) = failure {
             let (code, message) = match failure {
                 SchemaCompileContextFailure::RootContextMismatch => (
-                    DiagnosticCode::SCHEMA_CONTEXT_MISMATCH,
+                    DiagnosticCode::SchemaContextMismatch,
                     t! {
                         name: "diagnostic.schema.root_context_mismatch",
                         locale: translator,
                     },
                 ),
                 SchemaCompileContextFailure::SessionFinished => (
-                    DiagnosticCode::SCHEMA_SESSION_FINISHED,
+                    DiagnosticCode::SchemaSessionFinished,
                     t! {
                         name: "diagnostic.schema.session_finished",
                         locale: translator,

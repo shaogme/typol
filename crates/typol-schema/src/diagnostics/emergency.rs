@@ -124,7 +124,7 @@ impl EmergencyDiagnostics {
 
     pub(crate) fn allocation(span: SourceSpan, translator: Translator) -> Diagnostic {
         Self::translated(
-            DiagnosticCode::ALLOCATION_FAILED,
+            DiagnosticCode::AllocationFailed,
             t! {
                 name: "diagnostic.emergency.allocation_failed",
                 locale: translator,
@@ -192,7 +192,7 @@ impl EmergencyDiagnostics {
 
     pub(crate) fn limit_reached(span: Option<SourceSpan>, translator: Translator) -> Diagnostic {
         Self::translated(
-            DiagnosticCode::DIAGNOSTIC_LIMIT_REACHED,
+            DiagnosticCode::DiagnosticLimitReached,
             t! {
                 name: "diagnostic.emergency.diagnostic_limit_reached",
                 locale: translator,

@@ -1272,9 +1272,10 @@ fn candidate_parser_resource_diagnostics_are_classified_and_preserved() -> TestR
         ConfigEditErrorKind::ResourceLimit(ResourceLimit::ConfigValueNodes)
     );
     test_assert!(error.validation_errors().is_some_and(|errors| {
-        errors.diagnostics().iter().any(|diagnostic| {
-            diagnostic.code() == DiagnosticCode::CONFIG_VALUE_NODES_LIMIT_EXCEEDED
-        })
+        errors
+            .diagnostics()
+            .iter()
+            .any(|diagnostic| diagnostic.code() == DiagnosticCode::ConfigValueNodesLimitExceeded)
     }));
     test_eq!(document.source(), original);
     Ok(())

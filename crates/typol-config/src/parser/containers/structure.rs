@@ -123,9 +123,9 @@ impl<'schema> StructureFrame<'schema> {
         let span = token.span();
         if token.kind() != TokenKind::Identifier {
             let code = if token.kind() == TokenKind::String {
-                DiagnosticCode::CONFIG_VALUE_ERROR
+                DiagnosticCode::ConfigValueError
             } else {
-                DiagnosticCode::CONFIG_SYNTAX_ERROR
+                DiagnosticCode::ConfigSyntaxError
             };
             let diagnostic = ContainerSupport::context_diagnostic(
                 ContextDiagnosticRequest {
@@ -157,7 +157,7 @@ impl<'schema> StructureFrame<'schema> {
             let diagnostic = ContainerSupport::context_diagnostic(
                 ContextDiagnosticRequest {
                     context,
-                    code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                    code: DiagnosticCode::ConfigValueError,
                     message: t! {
                         name: "diagnostic.config.undeclared_object_field",
                         locale: context.session.translator(),
@@ -186,7 +186,7 @@ impl<'schema> StructureFrame<'schema> {
             let diagnostic = ContainerSupport::context_diagnostic(
                 ContextDiagnosticRequest {
                     context,
-                    code: DiagnosticCode::CONFIG_VALUE_ERROR,
+                    code: DiagnosticCode::ConfigValueError,
                     message: t! {
                         name: "diagnostic.config.duplicate_object_field",
                         locale: context.session.translator(),
@@ -205,7 +205,7 @@ impl<'schema> StructureFrame<'schema> {
             context,
             ExpectedSymbol {
                 expected: Symbol::Colon,
-                code: DiagnosticCode::CONFIG_SYNTAX_ERROR,
+                code: DiagnosticCode::ConfigSyntaxError,
                 message: t! {
                     name: "diagnostic.config.expected_struct_field_colon",
                     locale: context.session.translator(),
