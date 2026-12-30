@@ -1,18 +1,18 @@
 {
   "assets": {
     "aarch64-darwin": {
-      "archive": "typol-cli-aarch64-apple-darwin-v0.1.1.tar.gz",
-      "hash": "sha256-LQpUaXZgVFhbJnyh4cPM8hWqGYQ2KWY843OuVOuSUpM="
+      "archive": "typol-cli-aarch64-apple-darwin-v0.1.4.tar.gz",
+      "hash": "sha256-ilux7i6cUrx6BAI5mqIJpb29TAg9IF4sVhXZtle9PPs="
     },
     "aarch64-linux": {
-      "archive": "typol-cli-aarch64-unknown-linux-musl-v0.1.1.tar.gz",
-      "hash": "sha256-1gImk0PvsWmHtMbtAvgBRIfw2bUrxHQQaXdKXqcbIuQ="
+      "archive": "typol-cli-aarch64-unknown-linux-musl-v0.1.4.tar.gz",
+      "hash": "sha256-WZUwd0d4rUVh7xe0lpjDFPl2JuFwOHOdOC7erM4hRx4="
     },
     "x86_64-linux": {
-      "archive": "typol-cli-x86_64-unknown-linux-musl-v0.1.1.tar.gz",
-      "hash": "sha256-UIfk6hYNO9CYv43s60pMvjly2c7CpRXGmu2UZ/V2Wmg="
+      "archive": "typol-cli-x86_64-unknown-linux-musl-v0.1.4.tar.gz",
+      "hash": "sha256-JeJzLdKPwx10FM9Rysoo7ft2MEhnqO1NO7WeNsE9a5Y="
     }
   },
-  "tag": "typol-cli-v0.1.1",
-  "version": "0.1.1"
+  "tag": "typol-cli-v0.1.4",
+  "version": "0.1.4"
 }
